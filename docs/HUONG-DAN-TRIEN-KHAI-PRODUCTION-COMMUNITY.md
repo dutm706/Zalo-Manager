@@ -8,12 +8,12 @@
 
 ## 🚀 Quick Start — 1 lệnh (tự động)
 
-> **Mã nguồn (repo):** https://github.com/locphamnguyen/ZaloCRM
+> **Mã nguồn (repo):** https://github.com/dutm706/Zalo-Manager
 
 Cài mới **hoặc** nâng cấp chỉ với **1 lệnh duy nhất** — script tự **kiểm tra & cài Docker/Compose/git nếu thiếu**, tải/cập nhật mã nguồn, backup & migrate:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh | bash
 ```
 
 > Lệnh trên tự: kiểm tra môi trường (Docker · Docker Compose v2 · git · openssl) và **cài phần thiếu** · **clone** mã nguồn (cài mới) hoặc **`git pull`** (cập nhật) vào `~/zalo-manager` · chạy deploy (tự phát hiện cài mới/nâng cấp, backup DB, migrate, health-check).
@@ -23,17 +23,17 @@ curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/
 
 | OS | Cách chạy |
 |---|---|
-| **Linux** (Ubuntu/Debian/CentOS/Fedora/Alpine/Arch) | Chạy **trực tiếp** — tự cài Docker qua `get.docker.com`. *(Môi trường khuyến nghị cho VPS/server.)*<br>`curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh \| bash` |
-| **Windows** *(đơn giản — không cần WSL thủ công)* | Mở **PowerShell** chạy:<br>`irm https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.ps1 \| iex`<br>Script tự cài **Docker Desktop + Git** (qua winget) → clone/pull → deploy. *(Docker Desktop tự dựng WSL2 backend ngầm.)* |
-| **Windows** *(cách thủ công qua WSL2)* | Cài [Docker Desktop](https://www.docker.com/products/docker-desktop/) (bật **WSL2 backend**) → mở **Ubuntu (WSL2)** → chạy như Linux:<br>`curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh \| bash` |
-| **macOS** | Cài **Docker Desktop** trước (`git`/`openssl` tự cài qua Homebrew nếu thiếu) → chạy:<br>`curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh \| bash` |
+| **Linux** (Ubuntu/Debian/CentOS/Fedora/Alpine/Arch) | Chạy **trực tiếp** — tự cài Docker qua `get.docker.com`. *(Môi trường khuyến nghị cho VPS/server.)*<br>`curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh \| bash` |
+| **Windows** *(đơn giản — không cần WSL thủ công)* | Mở **PowerShell** chạy:<br>`irm https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.ps1 \| iex`<br>Script tự cài **Docker Desktop + Git** (qua winget) → clone/pull → deploy. *(Docker Desktop tự dựng WSL2 backend ngầm.)* |
+| **Windows** *(cách thủ công qua WSL2)* | Cài [Docker Desktop](https://www.docker.com/products/docker-desktop/) (bật **WSL2 backend**) → mở **Ubuntu (WSL2)** → chạy như Linux:<br>`curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh \| bash` |
+| **macOS** | Cài **Docker Desktop** trước (`git`/`openssl` tự cài qua Homebrew nếu thiếu) → chạy:<br>`curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh \| bash` |
 
 > Yêu cầu chung: **Docker + Docker Compose v2**. Trên Linux script tự cài; trên Windows/macOS cài **Docker Desktop** trước (PowerShell `install.ps1` tự cài Docker Desktop giúp bạn).
 
 **Đã có sẵn mã nguồn?** Dùng thẳng script deploy:
 
 ```bash
-git clone https://github.com/locphamnguyen/ZaloCRM.git zalomanager && cd zalomanager
+git clone https://github.com/dutm706/Zalo-Manager.git zalomanager && cd zalomanager
 ./scripts/zalo-manager-deploy.sh          # auto: cài mới nếu chưa có, nâng cấp nếu đã chạy
 ```
 
@@ -68,7 +68,7 @@ AI assistant (Anthropic/Gemini/OpenAI/Qwen/Kimi), analytics, PWA mobile + push.
 ## 2. Lấy source + tạo `.env`
 
 ```bash
-git clone https://github.com/locphamnguyen/ZaloCRM.git zalomanager && cd zalomanager
+git clone https://github.com/dutm706/Zalo-Manager.git zalomanager && cd zalomanager
 cp .env.example .env
 ```
 
@@ -129,8 +129,8 @@ docker logs zalo-manager-app 2>&1 | grep -i "running on"                        
 > báo `needsSetup:true`). Đó KHÔNG phải bug — là do **database đã bị xoá**: tài khoản mất → app về
 > first-run → owner tạo lại có `passwordChangedAt = null` → router guard ép đổi mật khẩu lần đầu.
 
-Dữ liệu (Postgres, MinIO, Redis) nằm trong **Docker named volumes** (`zalomanager_pg_data`,
-`zalomanager_minio_data`, `zalomanager_redis_data`, `zalomanager_file_storage`). Còn volume = còn dữ liệu.
+Dữ liệu (Postgres, MinIO, Redis) nằm trong **Docker named volumes** (`zalo-manager_pg_data`,
+`zalo-manager_minio_data`, `zalo-manager_redis_data`, `zalo-manager_file_storage`). Còn volume = còn dữ liệu.
 
 | Lệnh | DB/tài khoản | Khi nào dùng |
 |---|---|---|

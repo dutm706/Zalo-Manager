@@ -2689,9 +2689,9 @@ socket.on('chat:typing', (data) => {
 
 ## Liên Kết Hữu Ích
 
-- **Kho GitHub:** https://github.com/locphamnguyen/zalo-manager
-- **Theo Dõi Vấn Đề:** https://github.com/locphamnguyen/zalo-manager/issues
-- **Thảo Luận:** https://github.com/locphamnguyen/zalo-manager/discussions
+- **Kho GitHub:** https://github.com/dutm706/Zalo-Manager
+- **Theo Dõi Vấn Đề:** https://github.com/dutm706/Zalo-Manager/issues
+- **Thảo Luận:** https://github.com/dutm706/Zalo-Manager/discussions
 
 ---
 

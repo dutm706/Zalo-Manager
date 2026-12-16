@@ -7,7 +7,7 @@
 # (zalo-manager-deploy.sh tự phát hiện cài mới vs nâng cấp, backup DB, migrate, health).
 #
 # Chạy 1 lệnh (cài mới hoặc cập nhật đều được):
-#   curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh | bash
 # Hoặc tải về rồi chạy:
 #   bash install.sh
 #
@@ -23,7 +23,7 @@
 #
 set -euo pipefail
 
-REPO_URL="${ZM_REPO:-https://github.com/locphamnguyen/ZaloCRM.git}"
+REPO_URL="${ZM_REPO:-https://github.com/dutm706/Zalo-Manager.git}"
 APP_DIR="${ZM_DIR:-$HOME/zalo-manager}"
 BRANCH="${ZM_BRANCH:-main}"
 

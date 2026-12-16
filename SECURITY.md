@@ -10,5 +10,5 @@
 ## Báo lỗ hổng
 
 Vui lòng **không** mở Issue công khai. Gửi báo cáo riêng qua
-**GitHub → tab Security → Report a vulnerability** tại <https://github.com/dutm706/ZaloManager>,
+**GitHub → tab Security → Report a vulnerability** tại <https://github.com/dutm706/Zalo-Manager>,
 kèm mô tả, bước tái hiện và mức ảnh hưởng. Bạn sẽ nhận phản hồi xác nhận trong vòng 7 ngày.

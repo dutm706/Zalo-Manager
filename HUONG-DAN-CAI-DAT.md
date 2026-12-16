@@ -31,10 +31,10 @@ docker compose version
 
 ```bash
 # Tải Zalo Manager từ GitHub
-git clone https://github.com/locphamnguyen/ZaloCRM.git
+git clone https://github.com/dutm706/Zalo-Manager.git
 
 # Vào thư mục dự án
-cd ZaloManager
+cd Zalo-Manager
 ```
 
 ## Bước 3: Cấu hình
@@ -167,7 +167,7 @@ cloudflared tunnel run
 Chạy lần lượt 4 lệnh:
 
 ```bash
-cd ZaloManager
+cd Zalo-Manager
 
 # 1. Tải mã nguồn phiên bản mới
 git pull

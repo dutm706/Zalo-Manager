@@ -4,7 +4,7 @@
 
 Hệ thống quản lý tập trung nhiều tài khoản Zalo cá nhân trên 1 giao diện web. Chat real-time, gửi ảnh/video/audio/file qua MinIO/S3/R2, cầu **Zalo ↔ Telegram** 2 chiều, AI assistant, tích hợp đa nền tảng, analytics nâng cao, PWA mobile.
 
-**Mã nguồn:** [github.com/dutm706/ZaloManager](https://github.com/dutm706/ZaloManager) — phát hành theo **AGPL-3.0**. Phát triển tiếp từ [ZaloCRM](https://github.com/locphamnguyen/ZaloCRM) của Nguyễn Tiến Lộc.
+**Mã nguồn:** [github.com/dutm706/Zalo-Manager](https://github.com/dutm706/Zalo-Manager) — phát hành theo **AGPL-3.0**. Phát triển tiếp từ [ZaloCRM](https://github.com/locphamnguyen/ZaloCRM) của Nguyễn Tiến Lộc.
 
 ## Ảnh chụp giao diện
 
@@ -142,12 +142,12 @@ Hệ thống quản lý tập trung nhiều tài khoản Zalo cá nhân trên 1 
 **1 lệnh** — tự kiểm tra & cài Docker/Compose/git nếu thiếu, tải/cập nhật mã nguồn, build, migrate (cài mới **hoặc** nâng cấp đều được, tự backup DB):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh | bash
 ```
 
 > Tự cài vào `~/zalo-manager` (đổi: `ZM_DIR=/srv/zalo-manager curl ... | bash`). Đã có mã nguồn thì chạy thẳng:
 > ```bash
-> git clone https://github.com/locphamnguyen/ZaloCRM.git && cd ZaloManager && ./scripts/zalo-manager-deploy.sh
+> git clone https://github.com/dutm706/Zalo-Manager.git && cd Zalo-Manager && ./scripts/zalo-manager-deploy.sh
 > ```
 
 Truy cập **http://IP-server:3080** → trang `/setup` tạo tổ chức + tài khoản chủ.
@@ -155,8 +155,8 @@ Truy cập **http://IP-server:3080** → trang `/setup` tạo tổ chức + tài
 ### Hoặc thủ công từng bước
 
 ```bash
-git clone https://github.com/locphamnguyen/ZaloCRM.git
-cd ZaloManager
+git clone https://github.com/dutm706/Zalo-Manager.git
+cd Zalo-Manager
 cp .env.example .env
 # Sửa file .env — đặt JWT_SECRET, ENCRYPTION_KEY, DB_PASSWORD, MINIO_ROOT_PASSWORD
 docker compose up -d --build
@@ -186,7 +186,7 @@ openssl rand -hex 32
 docker exec zalo-manager-db pg_dump -U zmuser zalomanager > backup-v3.x-$(date +%Y%m%d-%H%M).sql
 
 # 2. Pull code mới nhất
-cd /path/to/ZaloManager
+cd /path/to/Zalo-Manager
 git fetch origin
 git checkout main
 git pull origin main
@@ -305,7 +305,7 @@ docker compose up -d --build
 docker exec zalo-manager-db pg_dump -U zmuser zalomanager > backup-v3.0-$(date +%Y%m%d-%H%M).sql
 
 # 2. Pull code v3.1
-cd /path/to/ZaloManager
+cd /path/to/Zalo-Manager
 git fetch origin
 git checkout main
 git pull origin main
@@ -347,7 +347,7 @@ docker compose up -d --build
 docker exec zalo-manager-db pg_dump -U zmuser zalomanager > backup-v2.1-$(date +%Y%m%d-%H%M).sql
 
 # 2. Pull code v3.0
-cd /path/to/ZaloManager
+cd /path/to/Zalo-Manager
 git fetch origin
 git checkout main
 git pull origin main
@@ -452,7 +452,7 @@ Header: X-API-Key: your-api-key
 
 ## Hỗ trợ
 
-Báo lỗi / đề xuất: mở Issue tại [dutm706/ZaloManager](https://github.com/dutm706/ZaloManager/issues). Quy trình đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md).
+Báo lỗi / đề xuất: mở Issue tại [dutm706/Zalo-Manager](https://github.com/dutm706/Zalo-Manager/issues). Quy trình đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Miễn trừ trách nhiệm & Thông báo pháp lý
 
@@ -494,7 +494,7 @@ Zalo Manager là **phần mềm tự do** phát hành theo **GNU Affero General 
 
 - Mã nguồn gốc **ZaloCRM** — Copyright © 2026 **Nguyễn Tiến Lộc** (<https://github.com/locphamnguyen/ZaloCRM>).
 - Phần sửa đổi và bổ sung (Automation, Marketing, Lead Pool, Facebook Lead Ads, đổi tên) — các tác giả Zalo Manager, cùng giấy phép AGPL-3.0.
-- Mã nguồn của bản này: <https://github.com/dutm706/ZaloManager>.
+- Mã nguồn của bản này: <https://github.com/dutm706/Zalo-Manager>.
 
 ### Nghĩa vụ khi phân phối / chạy dạng dịch vụ (AGPL §13)
 Mọi bản **phân phối lại HOẶC cung cấp dưới dạng dịch vụ qua mạng (SaaS)** — kể cả bản đã chỉnh sửa — **bắt buộc**:

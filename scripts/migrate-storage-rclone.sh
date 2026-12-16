@@ -20,7 +20,7 @@ MINIO_BUCKET="${MINIO_BUCKET:-zalo-manager-attachments}"
 DEST="${DEST:-disk}"
 
 # [disk] thư mục đích = UPLOAD_DIR. CHÚ Ý: nếu UPLOAD_DIR nằm trong docker volume,
-# trỏ vào host-path của volume, vd: /var/lib/docker/volumes/zalomanager_file_storage/_data
+# trỏ vào host-path của volume, vd: /var/lib/docker/volumes/zalo-manager_file_storage/_data
 DEST_DIR="${DEST_DIR:-/var/lib/zalo-manager/files}"
 
 # [r2] config R2

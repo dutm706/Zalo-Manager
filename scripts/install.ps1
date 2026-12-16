@@ -6,7 +6,7 @@
   (tái dùng đúng logic deploy: sinh .env, backup DB, build, migrate, health).
 
   Chạy 1 lệnh trong PowerShell:
-    irm https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.ps1 | iex
+    irm https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.ps1 | iex
 
   Tuỳ biến (đặt biến môi trường trước khi chạy):
     $env:ZM_DIR    = "D:\zalo-manager"   # thư mục cài (mặc định: %USERPROFILE%\zalo-manager)
@@ -17,7 +17,7 @@
 #>
 $ErrorActionPreference = 'Stop'
 
-$RepoUrl = if ($env:ZM_REPO)   { $env:ZM_REPO }   else { 'https://github.com/locphamnguyen/ZaloCRM.git' }
+$RepoUrl = if ($env:ZM_REPO)   { $env:ZM_REPO }   else { 'https://github.com/dutm706/Zalo-Manager.git' }
 $AppDir  = if ($env:ZM_DIR)    { $env:ZM_DIR }    else { Join-Path $env:USERPROFILE 'zalo-manager' }
 $Branch  = if ($env:ZM_BRANCH) { $env:ZM_BRANCH } else { 'main' }
 

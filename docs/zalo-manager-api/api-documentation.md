@@ -2713,9 +2713,9 @@ socket.on('chat:typing', (data) => {
 
 ## Useful Links
 
-- **GitHub Repository:** https://github.com/locphamnguyen/zalo-manager
-- **Issue Tracker:** https://github.com/locphamnguyen/zalo-manager/issues
-- **Discussions:** https://github.com/locphamnguyen/zalo-manager/discussions
+- **GitHub Repository:** https://github.com/dutm706/Zalo-Manager
+- **Issue Tracker:** https://github.com/dutm706/Zalo-Manager/issues
+- **Discussions:** https://github.com/dutm706/Zalo-Manager/discussions
 
 ---
 

@@ -63,7 +63,7 @@
         <p class="agpl-source text-center text-caption mt-6">
           Zalo Manager — phần mềm tự do
           <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">AGPL-3.0</a>
-          · <a href="https://github.com/dutm706/ZaloManager" target="_blank" rel="noopener noreferrer">Mã nguồn</a>
+          · <a href="https://github.com/dutm706/Zalo-Manager" target="_blank" rel="noopener noreferrer">Mã nguồn</a>
           · phát triển từ <a href="https://github.com/locphamnguyen/ZaloCRM" target="_blank" rel="noopener noreferrer">ZaloCRM</a>
         </p>
       </div>
