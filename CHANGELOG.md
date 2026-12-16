@@ -1,9 +1,28 @@
 # Changelog
 
-Các thay đổi đáng chú ý của ZCRM. Theo [Semantic Versioning](https://semver.org/lang/vi/).
+Các thay đổi đáng chú ý của Zalo Manager (phát triển tiếp từ ZaloCRM). Theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 > Các tag `v1.x`–`v3.3.x` là **lịch sử upstream** (locphamnguyen/ZaloCRM) — xem đầy đủ ở cuối file.
 > `v3.4.x` là dòng release hiện tại.
+
+
+## v3.5.0 — 2026-12-16
+
+### Đổi tên
+- Đổi tên sản phẩm **ZaloCRM → Zalo Manager**: tên hiển thị, logo mới, tên repo (`dutm706/Zalo-Manager`), tên container (`zalo-manager-*`), DB mặc định (`zalomanager` / `zmuser`), bucket mặc định (`zalo-manager-attachments`), thư mục file (`/var/lib/zalo-manager/files`), script `scripts/zalo-manager-deploy.sh`, tiền tố API key `zm_`. Giá trị thương hiệu mặc định (HS Holding) → Zalo Manager. Bật lại liên kết "Mã nguồn" AGPL §13 ở trang đăng nhập.
+
+### Thêm
+- Automation: Khối nội dung (thư mục công khai/riêng tư, biến thể, media từ Kho), Chuỗi chăm sóc, Trigger (nhắn lần đầu · từ khoá · mọi tin · kết bạn · vào tệp · tạo khách), Phiên chăm sóc, nhật ký automation.
+- Marketing: Chiến dịch gửi hàng loạt (lọc tệp/trạng thái/tag/nick, xem trước, chạy ngay/hẹn giờ/lặp), worker riêng cho từng nick (khung giờ, nghỉ ngẫu nhiên, trần tin/giờ, trần SDK/ngày).
+- Lead Pool: nhận lead trong chat, luật chia, tự trả quá hạn, cấp thêm lượt, nhật ký chia.
+- Facebook Lead Ads: kết nối Page, map Form → Tệp, webhook có xác thực chữ ký, kéo định kỳ, gộp theo SĐT, chia sale xoay vòng có trọng số, báo sale qua Zalo.
+- Migration `20261216000000_zm_runtime` (care_sessions.next_step_idx/next_run_at, bảng broadcast_recipients).
+- `backend/scripts/ee-smoke-test.mts` (kiểm thử tích hợp trên DB nháp) + `tests/ee-pure.test.ts`.
+
+### Thay đổi / thu gọn
+- Đường gửi Khối dùng chung (`modules/chat/block-sender.ts`) cho chat, chuỗi và chiến dịch — bỏ code trùng trong route `send-block`.
+- Bỏ cơ chế nạp động bản Community/Extension (stub frontend, shell Marketing riêng, cờ `isExtension`): bundle `_ee` luôn được nạp tĩnh.
+- Gỡ 11 route "Sắp ra mắt", trang đổi mật khẩu cũ không dùng, `HelloWorld.vue`, 10 script backfill dùng một lần, 22 test trỏ tới module không tồn tại, file xác minh domain + bài đăng ra mắt của bản gốc, biến môi trường TikTok/Zalo OA/FB OAuth không dùng.
 
 ## [3.4.0] - 2026-06-20
 

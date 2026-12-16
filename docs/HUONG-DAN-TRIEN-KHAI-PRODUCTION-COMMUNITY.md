@@ -1,6 +1,6 @@
-# Hướng dẫn triển khai ZCRM lên Production (v3.4)
+# Hướng dẫn triển khai Zalo Manager lên Production (v3.4)
 
-> Runbook **tự chứa** cho ZCRM (mã nguồn mở, **AGPL-3.0**). Gồm 2 luồng: **cài mới từ đầu**
+> Runbook **tự chứa** cho Zalo Manager (mã nguồn mở, **AGPL-3.0**). Gồm 2 luồng: **cài mới từ đầu**
 > và **nâng cấp** bản đang chạy lên v3.4. Mọi thao tác **idempotent + giữ dữ liệu**.
 >
 > Thay `sub.domain.com` / `file.domain.com` bằng domain thật của bạn. Hướng dẫn sử dụng:
@@ -8,33 +8,33 @@
 
 ## 🚀 Quick Start — 1 lệnh (tự động)
 
-> **Mã nguồn (repo):** https://github.com/locphamnguyen/ZaloCRM
+> **Mã nguồn (repo):** https://github.com/dutm706/Zalo-Manager
 
 Cài mới **hoặc** nâng cấp chỉ với **1 lệnh duy nhất** — script tự **kiểm tra & cài Docker/Compose/git nếu thiếu**, tải/cập nhật mã nguồn, backup & migrate:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh | bash
 ```
 
-> Lệnh trên tự: kiểm tra môi trường (Docker · Docker Compose v2 · git · openssl) và **cài phần thiếu** · **clone** mã nguồn (cài mới) hoặc **`git pull`** (cập nhật) vào `~/zcrm` · chạy deploy (tự phát hiện cài mới/nâng cấp, backup DB, migrate, health-check).
-> Đổi thư mục cài: `ZCRM_DIR=/srv/zcrm curl -fsSL .../install.sh | bash`. Chỉ tải/cập nhật nguồn (không deploy): thêm `SKIP_DEPLOY=1`.
+> Lệnh trên tự: kiểm tra môi trường (Docker · Docker Compose v2 · git · openssl) và **cài phần thiếu** · **clone** mã nguồn (cài mới) hoặc **`git pull`** (cập nhật) vào `~/zalo-manager` · chạy deploy (tự phát hiện cài mới/nâng cấp, backup DB, migrate, health-check).
+> Đổi thư mục cài: `ZM_DIR=/srv/zalo-manager curl -fsSL .../install.sh | bash`. Chỉ tải/cập nhật nguồn (không deploy): thêm `SKIP_DEPLOY=1`.
 
 ### 💻 Hệ điều hành hỗ trợ
 
 | OS | Cách chạy |
 |---|---|
-| **Linux** (Ubuntu/Debian/CentOS/Fedora/Alpine/Arch) | Chạy **trực tiếp** — tự cài Docker qua `get.docker.com`. *(Môi trường khuyến nghị cho VPS/server.)*<br>`curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh \| bash` |
-| **Windows** *(đơn giản — không cần WSL thủ công)* | Mở **PowerShell** chạy:<br>`irm https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.ps1 \| iex`<br>Script tự cài **Docker Desktop + Git** (qua winget) → clone/pull → deploy. *(Docker Desktop tự dựng WSL2 backend ngầm.)* |
-| **Windows** *(cách thủ công qua WSL2)* | Cài [Docker Desktop](https://www.docker.com/products/docker-desktop/) (bật **WSL2 backend**) → mở **Ubuntu (WSL2)** → chạy như Linux:<br>`curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh \| bash` |
-| **macOS** | Cài **Docker Desktop** trước (`git`/`openssl` tự cài qua Homebrew nếu thiếu) → chạy:<br>`curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh \| bash` |
+| **Linux** (Ubuntu/Debian/CentOS/Fedora/Alpine/Arch) | Chạy **trực tiếp** — tự cài Docker qua `get.docker.com`. *(Môi trường khuyến nghị cho VPS/server.)*<br>`curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh \| bash` |
+| **Windows** *(đơn giản — không cần WSL thủ công)* | Mở **PowerShell** chạy:<br>`irm https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.ps1 \| iex`<br>Script tự cài **Docker Desktop + Git** (qua winget) → clone/pull → deploy. *(Docker Desktop tự dựng WSL2 backend ngầm.)* |
+| **Windows** *(cách thủ công qua WSL2)* | Cài [Docker Desktop](https://www.docker.com/products/docker-desktop/) (bật **WSL2 backend**) → mở **Ubuntu (WSL2)** → chạy như Linux:<br>`curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh \| bash` |
+| **macOS** | Cài **Docker Desktop** trước (`git`/`openssl` tự cài qua Homebrew nếu thiếu) → chạy:<br>`curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh \| bash` |
 
 > Yêu cầu chung: **Docker + Docker Compose v2**. Trên Linux script tự cài; trên Windows/macOS cài **Docker Desktop** trước (PowerShell `install.ps1` tự cài Docker Desktop giúp bạn).
 
 **Đã có sẵn mã nguồn?** Dùng thẳng script deploy:
 
 ```bash
-git clone https://github.com/locphamnguyen/ZaloCRM.git zalocrm && cd zalocrm
-./scripts/zalocrm-deploy.sh          # auto: cài mới nếu chưa có, nâng cấp nếu đã chạy
+git clone https://github.com/dutm706/Zalo-Manager.git zalomanager && cd zalomanager
+./scripts/zalo-manager-deploy.sh          # auto: cài mới nếu chưa có, nâng cấp nếu đã chạy
 ```
 
 Script tự: sinh `.env` (secret ngẫu nhiên) khi cài mới · **backup DB** trước khi nâng cấp ·
@@ -43,10 +43,10 @@ kiểm tra HTTP 200. Cài mới xong → mở **http://localhost:3080** → tran
 
 | Lệnh | Việc |
 |---|---|
-| `./scripts/zalocrm-deploy.sh` | Tự phát hiện cài mới / nâng cấp |
-| `./scripts/zalocrm-deploy.sh install` | Ép **cài mới** |
-| `./scripts/zalocrm-deploy.sh upgrade` | Ép **nâng cấp** (vd 3.3 → 3.4) |
-| `./scripts/zalocrm-deploy.sh backup`  | Chỉ **backup database** |
+| `./scripts/zalo-manager-deploy.sh` | Tự phát hiện cài mới / nâng cấp |
+| `./scripts/zalo-manager-deploy.sh install` | Ép **cài mới** |
+| `./scripts/zalo-manager-deploy.sh upgrade` | Ép **nâng cấp** (vd 3.3 → 3.4) |
+| `./scripts/zalo-manager-deploy.sh backup`  | Chỉ **backup database** |
 
 > 💡 **Production:** sau khi script tạo `.env`, sửa `APP_URL` + `S3_PUBLIC_URL` thành domain HTTPS
 > thật (xem §5) rồi chạy lại script. Muốn làm thủ công từng bước → xem §3 (cài mới) / §6 (nâng cấp) bên dưới.
@@ -68,7 +68,7 @@ AI assistant (Anthropic/Gemini/OpenAI/Qwen/Kimi), analytics, PWA mobile + push.
 ## 2. Lấy source + tạo `.env`
 
 ```bash
-git clone https://github.com/locphamnguyen/ZaloCRM.git zalocrm && cd zalocrm
+git clone https://github.com/dutm706/Zalo-Manager.git zalomanager && cd zalomanager
 cp .env.example .env
 ```
 
@@ -108,7 +108,7 @@ docker compose up -d --build app db redis minio minio-init     # ~3-8 phút lầ
 docker compose ps                                              # app/db/redis/minio "Up"
 
 # App KHÔNG tự migrate — chạy thủ công:
-docker exec zalo-crm-app npx prisma migrate deploy            # → "All migrations ... applied"
+docker exec zalo-manager-app npx prisma migrate deploy            # → "All migrations ... applied"
 docker compose restart app                                    # boot sạch sau khi có bảng
 ```
 
@@ -116,7 +116,7 @@ Kiểm tra nhanh:
 ```bash
 curl -s -o /dev/null -w "root / -> %{http_code}\n" http://localhost:3080/        # 200
 curl -s http://localhost:3080/api/v1/setup/status                               # {"needsSetup":true}
-docker logs zalo-crm-app 2>&1 | grep -i "running on"                            # Zalo CRM running on ...
+docker logs zalo-manager-app 2>&1 | grep -i "running on"                            # Zalo Manager running on ...
 ```
 
 > 🛑 **KHÔNG dùng `-v` khi rebuild — sẽ MẤT DATABASE.** Xem [§3a](#3a-an-toàn-dữ-liệu-khi-rebuild-đừng-mất-database).
@@ -129,8 +129,8 @@ docker logs zalo-crm-app 2>&1 | grep -i "running on"                            
 > báo `needsSetup:true`). Đó KHÔNG phải bug — là do **database đã bị xoá**: tài khoản mất → app về
 > first-run → owner tạo lại có `passwordChangedAt = null` → router guard ép đổi mật khẩu lần đầu.
 
-Dữ liệu (Postgres, MinIO, Redis) nằm trong **Docker named volumes** (`zalocrm_pg_data`,
-`zalocrm_minio_data`, `zalocrm_redis_data`, `zalocrm_file_storage`). Còn volume = còn dữ liệu.
+Dữ liệu (Postgres, MinIO, Redis) nằm trong **Docker named volumes** (`zalo-manager_pg_data`,
+`zalo-manager_minio_data`, `zalo-manager_redis_data`, `zalo-manager_file_storage`). Còn volume = còn dữ liệu.
 
 | Lệnh | DB/tài khoản | Khi nào dùng |
 |---|---|---|
@@ -146,7 +146,7 @@ Dữ liệu (Postgres, MinIO, Redis) nằm trong **Docker named volumes** (`zalo
 
 ```bash
 # Backup trước mọi thao tác mạo hiểm:
-docker exec zalo-crm-db pg_dump -U crmuser zalocrm > backup-$(date +%F-%H%M).sql
+docker exec zalo-manager-db pg_dump -U zmuser zalomanager > backup-$(date +%F-%H%M).sql
 ```
 
 ---
@@ -199,7 +199,7 @@ clamav image tag `1.4`, nhiều fix hiệu năng & UI. **Migration mới** (addi
 
 ```bash
 # B1 — BACKUP DB trước (bắt buộc)
-docker exec zalo-crm-db pg_dump -U crmuser zalocrm > backup-truoc-nang-cap-$(date +%F-%H%M).sql
+docker exec zalo-manager-db pg_dump -U zmuser zalomanager > backup-truoc-nang-cap-$(date +%F-%H%M).sql
 ls -lh backup-truoc-nang-cap-*.sql        # phải > 0 byte
 
 # B2 — Lấy code mới
@@ -212,21 +212,21 @@ git pull
 docker compose up -d --build app
 
 # B5 — Migrate DB (BẮT BUỘC — LUÔN deploy, KHÔNG "migrate dev")
-docker exec zalo-crm-app npx prisma migrate deploy
+docker exec zalo-manager-app npx prisma migrate deploy
 
 # B6 — Cutover: ép mọi user đăng nhập lại 1 lần (đóng token cũ)
-docker exec zalo-crm-db psql -U crmuser -d zalocrm -c "UPDATE users SET jwt_token_version = jwt_token_version + 1;"
+docker exec zalo-manager-db psql -U zmuser -d zalomanager -c "UPDATE users SET jwt_token_version = jwt_token_version + 1;"
 docker compose restart app
 ```
 
 > 🛑 **CHỈ `up -d --build app`, KHÔNG `down -v`** (down -v xoá DB → mất tài khoản → đăng nhập lại bị
-> đá về `/setup-password`). Đổi `crmuser`/`zalocrm` nếu `.env` đặt `DB_USER`/`DB_NAME` khác.
+> đá về `/setup-password`). Đổi `zmuser`/`zalomanager` nếu `.env` đặt `DB_USER`/`DB_NAME` khác.
 
 **B7 — Kiểm tra sau nâng cấp:**
 ```bash
 curl -s -o /dev/null -w "root → %{http_code}\n" http://localhost:3080/                 # 200
 curl -sI http://localhost:3080/ | grep -i content-security-policy                       # có header CSP
-docker exec zalo-crm-db psql -U crmuser -d zalocrm -tAc "SELECT count(*) FROM users;"   # >0 (DB còn nguyên)
+docker exec zalo-manager-db psql -U zmuser -d zalomanager -tAc "SELECT count(*) FROM users;"   # >0 (DB còn nguyên)
 ```
 > User cần **đăng nhập lại 1 lần** sau B6 (đúng, không phải lỗi). Đăng nhập xong vào thẳng dashboard.
 
@@ -237,7 +237,7 @@ docker exec zalo-crm-db psql -U crmuser -d zalocrm -tAc "SELECT count(*) FROM us
 ```bash
 docker compose up -d app   # a. restart KHÔNG đủ — phải recreate để đọc lại .env
 # b. URL ảnh cũ lưu TUYỆT ĐỐI trong DB → rewrite:
-docker exec zalo-crm-db psql -U crmuser -d zalocrm -c \
+docker exec zalo-manager-db psql -U zmuser -d zalomanager -c \
   "UPDATE media_blobs SET public_url = replace(public_url, '<URL-CŨ>', '<URL-MỚI>') WHERE public_url LIKE '<URL-CŨ>%';"
 ```
 
@@ -245,14 +245,14 @@ docker exec zalo-crm-db psql -U crmuser -d zalocrm -c \
 ```bash
 git checkout <branch-hoặc-commit-cũ> && docker compose up -d --build app
 # Migration additive (không drop dữ liệu) → thường KHÔNG cần rollback DB. Nếu cần:
-cat backup-truoc-nang-cap-*.sql | docker exec -i zalo-crm-db psql -U crmuser zalocrm
+cat backup-truoc-nang-cap-*.sql | docker exec -i zalo-manager-db psql -U zmuser zalomanager
 ```
 
 ---
 
 ## 7. Giấy phép — GPL-3.0
 
-ZCRM phát hành theo **GNU General Public License v3.0 (GPL-3.0)** — xem [LICENSE](../LICENSE).
+Zalo Manager phát hành theo **GNU General Public License v3.0 (GPL-3.0)** — xem [LICENSE](../LICENSE).
 Copyleft: mọi bản **phân phối lại** (kể cả bản đã chỉnh sửa) **bắt buộc** phát hành dưới GPL-3.0 và
 kèm **mã nguồn đầy đủ**. Muốn dùng theo điều khoản thương mại (không chịu ràng buộc copyleft) —
 dual-license: liên hệ `locnt@locnguyendata.com`.

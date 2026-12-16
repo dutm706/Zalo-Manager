@@ -163,7 +163,7 @@ export async function registerTagRoutes(app: FastifyInstance): Promise<void> {
     const wantsPushZalo = isZaloReal && (req.body.name !== undefined || req.body.color !== undefined || req.body.emoji !== undefined);
 
     // Validate color palette cho Zalo Real (SDK accept hex bất kỳ nhưng Zalo App
-    // chỉ render đúng 8 màu palette — non-palette → fallback grey, lệch zalocrm).
+    // chỉ render đúng 8 màu palette — non-palette → fallback grey, lệch zalomanager).
     if (isZaloReal && req.body.color !== undefined) {
       const ZALO_PALETTE = ['#D91B1B', '#0068FF', '#FF6905', '#4BC377', '#FAC000', '#F31BC8', '#6F3FCF', '#FF6B6B'];
       if (!ZALO_PALETTE.includes(req.body.color.toUpperCase())) {

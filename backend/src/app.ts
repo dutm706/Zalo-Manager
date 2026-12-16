@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Nguyễn Tiến Lộc
-// ZaloCRM is free software under the GNU Affero General Public License v3.0 (see LICENSE).
+// Zalo Manager is free software under the GNU Affero General Public License v3.0 (see LICENSE).
 // Commercial (dual) licensing available: locnt@locnguyendata.com
 /**
  * Main application entry point.
@@ -83,11 +83,7 @@ import { startContactIntelligence } from './modules/contacts/contact-intelligenc
 import { analyticsRoutes } from './modules/analytics/analytics-routes.js';
 import { savedReportRoutes } from './modules/analytics/saved-report-routes.js';
 import { integrationRoutes } from './modules/integrations/integration-routes.js';
-// Automation + Marketing (engine, blocks, sequences, triggers, broadcasts,
-// care-session, lists, friend-invite) → extension bundle (src/_ee/automation).
-// Telegram bridge (Zalo↔Telegram) is core — stays outside _ee.
 import { initTelegramBridge } from './modules/integrations/providers/telegram-bridge/index.js';
-// Telegram bridge routes (Zalo↔Telegram /link + provisioner) — core, stays outside _ee.
 import { telegramBridgeRoutes } from './modules/integrations/providers/telegram-bridge/telegram-bridge-routes.js';
 import { aiRoutes } from './modules/ai/ai-routes.js';
 import { chatOperationsRoutes, registerChatSocketHandlers } from './modules/chat/chat-operations-routes.js';
@@ -101,36 +97,10 @@ import { credentialRoutes } from './modules/zalo/credential-routes.js';
 import { eventBuffer } from './shared/event-buffer.js';
 import { systemNotifyRoutes } from './modules/system-notifications/system-notify-routes.js';
 import { userCreateWithZaloRoutes } from './modules/system-notifications/user-create-with-zalo-routes.js';
-// Lead Pool → extension bundle (src/_ee/lead-pool).
-// Facebook Lead Ads (Multi-Source + Form ingestion) → extension bundle (src/_ee/facebook).
+// Automation / Marketing / Lead Pool / Facebook Lead Ads — bundle src/_ee.
+import * as ee from './_ee/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-/**
- * Open-core loader. Loads the extension bundle (`./_ee/index.js`) if present.
- * The specifier is a non-literal string so TypeScript does NOT statically
- * resolve it — in the Community edition the whole `_ee/` directory is stripped,
- * the import throws, and we fall back to a null bundle (every extension hook
- * becomes a no-op). Loaded once and cached for the lifetime of the process.
- */
-type ExtensionBundle = {
-  registerExtensionEarly?: (app: typeof Fastify.prototype) => Promise<void>;
-  registerExtensionRoutes?: (app: typeof Fastify.prototype) => Promise<void>;
-  startExtensionJobs?: (app: typeof Fastify.prototype, io: Server) => Promise<void>;
-};
-let extensionBundle: ExtensionBundle | null | undefined;
-async function loadExtension(): Promise<ExtensionBundle | null> {
-  if (extensionBundle !== undefined) return extensionBundle;
-  const spec: string = './_ee/index.js';
-  try {
-    extensionBundle = (await import(spec)) as ExtensionBundle;
-    logger.info('Extension edition — _ee bundle loaded');
-  } catch {
-    extensionBundle = null;
-    logger.info('Community edition — _ee bundle absent');
-  }
-  return extensionBundle;
-}
 
 async function bootstrap() {
   // trustProxy 2026-06-11 — app chạy sau Cloudflare + reverse proxy (nginx/Caddy).
@@ -252,9 +222,8 @@ async function bootstrap() {
   // Đăng ký TRƯỚC routes để áp cho mọi route đăng ký sau.
   registerPrivacyLeakGuard(app);
 
-  // Open-core: extension early hooks (onSend guards that must precede routes).
-  const ee = await loadExtension();
-  await ee?.registerExtensionEarly?.(app);
+  // Hook automation thật (resolve Khối, render biến…) — đăng ký TRƯỚC routes lõi.
+  await ee.registerExtensionEarly(app);
 
   // ── Routes ────────────────────────────────────────────────────────────────
 
@@ -336,8 +305,7 @@ async function bootstrap() {
   await app.register(profileRoutes);
   await app.register(credentialRoutes);
 
-  // Open-core: extension route registrations (no-op in Community edition).
-  await ee?.registerExtensionRoutes?.(app);
+  await ee.registerExtensionRoutes(app);
 
   // Liveness/readiness probe — also checks DB connectivity
   app.get('/health', async () => {
@@ -351,7 +319,7 @@ async function bootstrap() {
 
   // API version banner
   app.get('/api/v1/status', async () => {
-    return { version: '1.0.0', name: 'Zalo CRM' };
+    return { version: '1.0.0', name: 'Zalo Manager' };
   });
 
   // SPA fallback — serve index.html for non-API routes in production
@@ -377,7 +345,7 @@ async function bootstrap() {
 
   try {
     await app.listen({ port: config.port, host: config.host });
-    logger.info(`Zalo CRM running on http://${config.host}:${config.port}`);
+    logger.info(`Zalo Manager running on http://${config.host}:${config.port}`);
     logger.info(`Environment: ${config.nodeEnv}`);
     startAppointmentReminder(io);
     startZaloHealthCheck();
@@ -439,16 +407,11 @@ async function bootstrap() {
       const { startMediaTrashGcCron } = await import('./modules/media/media-trash-gc-cron.js');
       startMediaTrashGcCron();
     }
-    // Facebook Lead Ads workers (outbox dispatch, pull worker, form ingestion,
-    // token refresh) → started by extension bundle (startExtensionJobs).
     await eventBuffer.start(io);
-    // Automation engine + Marketing workers (broadcast scheduler, BullMQ workers,
-    // sweepers, list enrichment, nick workers) → started by the extension bundle.
-    // Open-core: extension cron/worker startups (no-op in Community edition).
-    await ee?.startExtensionJobs?.(app, io);
+    // Worker từng nick (chuỗi + chiến dịch), lịch chiến dịch, Lead Pool, kéo lead Facebook.
+    await ee.startExtensionJobs(app, io);
 
     // 2026-06-19 — Cầu Telegram (Phase 1): subscribe bridge-bus, mirror tin Zalo→Telegram.
-    // Core feature (outside _ee) — chạy ở cả Extension lẫn Community.
     if (config.nodeEnv !== 'test') {
       try {
         initTelegramBridge();
@@ -472,6 +435,7 @@ async function bootstrap() {
       force.unref();
       try {
         await stopGroupScanWorker().catch((e) => logger.warn('[shutdown] stopGroupScanWorker lỗi:', e));
+        ee.stopExtensionJobs();
         await app.close().catch((e) => logger.warn('[shutdown] app.close lỗi:', e));
         logger.info('[shutdown] đóng gọn xong.');
       } finally {

@@ -1,8 +1,10 @@
-# ZCRM v3.4 — Quản lý nhiều tài khoản Zalo cá nhân
+<img src="assets/brand/zalo-manager-logo-ngang.png" alt="Zalo Manager" width="360" />
+
+# Zalo Manager v3.5 — Quản lý nhiều tài khoản Zalo cá nhân
 
 Hệ thống quản lý tập trung nhiều tài khoản Zalo cá nhân trên 1 giao diện web. Chat real-time, gửi ảnh/video/audio/file qua MinIO/S3/R2, cầu **Zalo ↔ Telegram** 2 chiều, AI assistant, tích hợp đa nền tảng, analytics nâng cao, PWA mobile.
 
-**Mã nguồn mở:** [github.com/locphamnguyen/ZaloCRM](https://github.com/locphamnguyen/ZaloCRM) — phát hành theo **AGPL-3.0** (dual-license thương mại).
+**Mã nguồn:** [github.com/dutm706/Zalo-Manager](https://github.com/dutm706/Zalo-Manager) — phát hành theo **AGPL-3.0**. Phát triển tiếp từ [ZaloCRM](https://github.com/locphamnguyen/ZaloCRM) của Nguyễn Tiến Lộc.
 
 ## Ảnh chụp giao diện
 
@@ -23,6 +25,17 @@ Hệ thống quản lý tập trung nhiều tài khoản Zalo cá nhân trên 1 
 
 ## Tính năng
 
+### Mới trong v3.5 — Automation · Marketing · Lead Pool · Facebook Lead Ads
+- **Khối nội dung** — thư viện kịch bản tin (chữ có biến thể ngẫu nhiên, ảnh, album, video, tệp), biến `{gender} {name} {sale} {phone}…` giữ nguyên định dạng; dùng chung cho chat, chuỗi và chiến dịch
+- **Chuỗi chăm sóc + Trigger** — kịch bản nhiều bước (delay ± ngẫu nhiên, khung giờ gửi). Khách tự vào chuỗi khi: nhắn lần đầu, nhắn đúng từ khoá, kết bạn, vào Tệp khách hàng… Khách trả lời → dừng / tạm dừng / gửi tiếp theo luật. Trang **Phiên chăm sóc** cho sale theo dõi, tạm dừng, đóng tay
+- **Chiến dịch gửi hàng loạt** — chọn Tệp / trạng thái / tag / nick, xem trước số người nhận, chạy ngay · hẹn giờ · lặp hằng ngày/tuần; tạm dừng / tiếp tục / huỷ, tiến độ theo từng nick
+- **Worker riêng cho từng nick** — mỗi nick tự gửi tuần tự theo nhịp nghỉ ngẫu nhiên, trần tin/giờ và trần SDK/ngày; nick offline tự chờ. Postgres là nguồn sự thật (claim `SKIP LOCKED`, không mất việc khi restart)
+- **Lead Pool** — nút "Nhận khách" trong chat: lead mới từ tệp hoặc khách cũ bị quên; giới hạn lượt/ngày, giãn cách, bắt buộc ghi chú, tự trả lead quá hạn, quản lý cấp thêm lượt, nhật ký chia
+- **Facebook Lead Ads** — kết nối Page, gán Form → Tệp khách hàng, nhận lead realtime qua webhook (xác thực chữ ký) + kéo định kỳ dự phòng/kéo lead cũ; gộp theo SĐT, chia sale xoay vòng theo trọng số, báo sale qua Zalo, tự tìm Zalo
+- **Báo cáo Automation & Chăm sóc** + nhật ký sự kiện automation
+
+> Nâng cấp: chạy `npx prisma migrate deploy` (thêm migration `20261216000000_zm_runtime`, chỉ cộng thêm cột/bảng). Facebook: điền App ID/Secret ở **Cài đặt → Kênh & Tự động → Facebook Lead Ads**, đặt `FB_TOKEN_ENC_KEY` (64 hex) trong `.env`.
+
 ### Mới trong v3.4
 - **Giao diện mới** — Redesign toàn diện UI: layout, theme sáng/tối, responsive desktop/mobile
 - **Giao diện Dashboard mới** — Trang điều hành thiết kế lại, biểu đồ + KPI trực quan hơn
@@ -32,7 +45,7 @@ Hệ thống quản lý tập trung nhiều tài khoản Zalo cá nhân trên 1 
 - **Cầu Zalo ↔ Telegram** — Mirror tin nhắn **2 chiều** (vào/ra) giữa Zalo và Telegram, kèm **media** (ảnh/video/audio/file, giữ tên file gốc), realtime + badge chống lặp
 - **Chuông "đang theo dõi"** sau tên khách trong chat + **Phạm vi làm việc** (scope thành điều kiện load hội thoại)
 - **AI** — Quản lý API key + model provider per-org ngay trên giao diện
-- **API hoàn chỉnh cho ZCRM Mobile App** — Bộ REST API đầy đủ phục vụ ứng dụng di động (auth, chat, contacts, lịch hẹn, báo cáo, push)
+- **API hoàn chỉnh cho Zalo Manager Mobile App** — Bộ REST API đầy đủ phục vụ ứng dụng di động (auth, chat, contacts, lịch hẹn, báo cáo, push)
 - **Public REST API** (X-API-Key) + tài liệu API (vi/en) + Postman collection
 - **Mã nguồn mở AGPL-3.0** — Relicense sang AGPL-3.0 (copyleft + §13 SaaS), dual-license thương mại, kèm CONTRIBUTING + DCO
 
@@ -129,12 +142,12 @@ Hệ thống quản lý tập trung nhiều tài khoản Zalo cá nhân trên 1 
 **1 lệnh** — tự kiểm tra & cài Docker/Compose/git nếu thiếu, tải/cập nhật mã nguồn, build, migrate (cài mới **hoặc** nâng cấp đều được, tự backup DB):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh | bash
 ```
 
-> Tự cài vào `~/zcrm` (đổi: `ZCRM_DIR=/srv/zcrm curl ... | bash`). Đã có mã nguồn thì chạy thẳng:
+> Tự cài vào `~/zalo-manager` (đổi: `ZM_DIR=/srv/zalo-manager curl ... | bash`). Đã có mã nguồn thì chạy thẳng:
 > ```bash
-> git clone https://github.com/locphamnguyen/ZaloCRM.git && cd ZaloCRM && ./scripts/zalocrm-deploy.sh
+> git clone https://github.com/dutm706/Zalo-Manager.git && cd Zalo-Manager && ./scripts/zalo-manager-deploy.sh
 > ```
 
 Truy cập **http://IP-server:3080** → trang `/setup` tạo tổ chức + tài khoản chủ.
@@ -142,8 +155,8 @@ Truy cập **http://IP-server:3080** → trang `/setup` tạo tổ chức + tài
 ### Hoặc thủ công từng bước
 
 ```bash
-git clone https://github.com/locphamnguyen/ZaloCRM.git
-cd ZaloCRM
+git clone https://github.com/dutm706/Zalo-Manager.git
+cd Zalo-Manager
 cp .env.example .env
 # Sửa file .env — đặt JWT_SECRET, ENCRYPTION_KEY, DB_PASSWORD, MINIO_ROOT_PASSWORD
 docker compose up -d --build
@@ -170,10 +183,10 @@ openssl rand -hex 32
 
 ```bash
 # 1. Backup database
-docker exec zalo-crm-db pg_dump -U crmuser zalocrm > backup-v3.x-$(date +%Y%m%d-%H%M).sql
+docker exec zalo-manager-db pg_dump -U zmuser zalomanager > backup-v3.x-$(date +%Y%m%d-%H%M).sql
 
 # 2. Pull code mới nhất
-cd /path/to/ZaloCRM
+cd /path/to/Zalo-Manager
 git fetch origin
 git checkout main
 git pull origin main
@@ -187,12 +200,12 @@ diff .env .env.example
 docker compose up -d --build app
 
 # 5. Áp migration (migrate deploy thủ công) rồi restart app
-docker exec zalo-crm-app npx prisma migrate deploy
+docker exec zalo-manager-app npx prisma migrate deploy
 docker compose restart app
 
 # 6. Verify
 curl http://localhost:3080/
-docker logs zalo-crm-app --tail 50 | grep -E "telegram|media|storage|listener|cron"
+docker logs zalo-manager-app --tail 50 | grep -E "telegram|media|storage|listener|cron"
 ```
 
 ### Biến môi trường cần rà soát ở v3.4
@@ -209,7 +222,7 @@ docker logs zalo-crm-app --tail 50 | grep -E "telegram|media|storage|listener|cr
 ```env
 S3_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
 S3_PUBLIC_URL=https://<public-r2-domain-or-custom-domain>
-S3_BUCKET=zalocrm-attachments
+S3_BUCKET=zalo-manager-attachments
 S3_REGION=auto
 S3_ACCESS_KEY=<r2-access-key-id>
 S3_SECRET_KEY=<r2-secret-access-key>
@@ -226,7 +239,7 @@ Sau khi cấu hình storage đúng, chạy lại job/script backfill media của
 ```bash
 docker compose down
 git checkout <tag-v3.x-cu>
-docker exec zalo-crm-db psql -U crmuser -d zalocrm < backup-v3.x-<datetime>.sql
+docker exec zalo-manager-db psql -U zmuser -d zalomanager < backup-v3.x-<datetime>.sql
 docker compose up -d --build
 ```
 
@@ -238,7 +251,7 @@ docker compose up -d --build
 
 ```bash
 # 1. Backup database
-docker exec zalo-crm-db pg_dump -U crmuser zalocrm > backup-v3.1-$(date +%Y%m%d-%H%M).sql
+docker exec zalo-manager-db pg_dump -U zmuser zalomanager > backup-v3.1-$(date +%Y%m%d-%H%M).sql
 
 # 2. Pull code v3.2
 git pull origin main
@@ -248,7 +261,7 @@ docker compose up -d --build app
 
 # 4. Verify
 curl http://localhost:3080/                                                              # HTTP 200
-docker logs zalo-crm-app --tail 30 | grep -E "scoring|stuck|cron-scheduler"
+docker logs zalo-manager-app --tail 30 | grep -E "scoring|stuck|cron-scheduler"
 ```
 
 ### Tính năng mới v3.2
@@ -277,7 +290,7 @@ docker logs zalo-crm-app --tail 30 | grep -E "scoring|stuck|cron-scheduler"
 ```bash
 docker compose down
 git checkout v3.1.2
-docker exec zalo-crm-db psql -U crmuser -d zalocrm < backup-v3.1-<datetime>.sql
+docker exec zalo-manager-db psql -U zmuser -d zalomanager < backup-v3.1-<datetime>.sql
 docker compose up -d --build
 ```
 
@@ -289,10 +302,10 @@ docker compose up -d --build
 
 ```bash
 # 1. Backup database
-docker exec zalo-crm-db pg_dump -U crmuser zalocrm > backup-v3.0-$(date +%Y%m%d-%H%M).sql
+docker exec zalo-manager-db pg_dump -U zmuser zalomanager > backup-v3.0-$(date +%Y%m%d-%H%M).sql
 
 # 2. Pull code v3.1
-cd /path/to/ZaloCRM
+cd /path/to/Zalo-Manager
 git fetch origin
 git checkout main
 git pull origin main
@@ -302,8 +315,8 @@ docker compose up -d --build app
 
 # 4. Verify
 curl http://localhost:3080/                                                          # HTTP 200
-docker exec zalo-crm-db psql -U crmuser -d zalocrm -c "\dt statuses zalo_labels notes crm_tags"
-docker logs zalo-crm-app --tail 30 | grep -E "listener|backfill"
+docker exec zalo-manager-db psql -U zmuser -d zalomanager -c "\dt statuses zalo_labels notes crm_tags"
+docker logs zalo-manager-app --tail 30 | grep -E "listener|backfill"
 ```
 
 ### Tính năng mới v3.1
@@ -321,7 +334,7 @@ docker logs zalo-crm-app --tail 30 | grep -E "listener|backfill"
 ```bash
 docker compose down
 git checkout v3.0
-docker exec zalo-crm-db psql -U crmuser -d zalocrm < backup-v3.0-<datetime>.sql
+docker exec zalo-manager-db psql -U zmuser -d zalomanager < backup-v3.0-<datetime>.sql
 docker compose up -d --build
 ```
 
@@ -331,10 +344,10 @@ docker compose up -d --build
 
 ```bash
 # 1. Backup database
-docker exec zalo-crm-db pg_dump -U crmuser zalocrm > backup-v2.1-$(date +%Y%m%d-%H%M).sql
+docker exec zalo-manager-db pg_dump -U zmuser zalomanager > backup-v2.1-$(date +%Y%m%d-%H%M).sql
 
 # 2. Pull code v3.0
-cd /path/to/ZaloCRM
+cd /path/to/Zalo-Manager
 git fetch origin
 git checkout main
 git pull origin main
@@ -350,7 +363,7 @@ cat >> .env <<'EOF'
 REDIS_URL=redis://redis:6379
 S3_ENDPOINT=http://minio:9000
 S3_PUBLIC_URL=http://<DOMAIN-HOẶC-IP-SERVER>:9000
-S3_BUCKET=zalocrm-attachments
+S3_BUCKET=zalo-manager-attachments
 S3_REGION=us-east-1
 S3_ACCESS_KEY=minioadmin
 S3_SECRET_KEY=minioadmin
@@ -370,12 +383,12 @@ docker compose up -d --build
 # 5. Apply schema mới
 #    Dockerfile entrypoint tự chạy "prisma db push --accept-data-loss" khi container start
 #    → bước này thường không cần làm thủ công. Nếu muốn force:
-docker exec zalo-crm-app npx prisma db push --accept-data-loss
+docker exec zalo-manager-app npx prisma db push --accept-data-loss
 
 # 6. Verify
 curl http://localhost:3080/                                              # HTTP 200
-docker exec zalo-crm-db psql -U crmuser -d zalocrm -c "\dt friends"     # tồn tại
-docker logs zalo-crm-app --tail 20                                       # listener OK
+docker exec zalo-manager-db psql -U zmuser -d zalomanager -c "\dt friends"     # tồn tại
+docker logs zalo-manager-app --tail 20                                       # listener OK
 ```
 
 ### Lưu ý khi nâng cấp
@@ -391,7 +404,7 @@ docker logs zalo-crm-app --tail 20                                       # liste
 docker compose down
 git checkout v2.1
 docker compose up -d --build
-docker exec zalo-crm-db psql -U crmuser -d zalocrm < backup-v2.1-<datetime>.sql
+docker exec zalo-manager-db psql -U zmuser -d zalomanager < backup-v2.1-<datetime>.sql
 ```
 
 ## Công nghệ sử dụng
@@ -411,7 +424,7 @@ docker exec zalo-crm-db psql -U crmuser -d zalocrm < backup-v2.1-<datetime>.sql
 
 ## API & Webhook
 
-> 📖 Hướng dẫn sử dụng đầy đủ (luôn cập nhật mới nhất): **https://docs.locnguyendata.com/**
+> 📖 Hướng dẫn sử dụng (tài liệu của ZaloCRM gốc, phần lớn vẫn áp dụng): **https://docs.locnguyendata.com/**
 
 ### Xác thực API
 ```
@@ -437,117 +450,69 @@ Header: X-API-Key: your-api-key
 | `zalo.connected` | Zalo kết nối |
 | `zalo.disconnected` | Zalo mất kết nối |
 
-## Cộng đồng
+## Hỗ trợ
 
-### Nhóm hỗ trợ Zalo
-Tham gia nhóm Zalo để được hỗ trợ nhanh, hỏi đáp và cập nhật:
-
-<p align="left">
-  <a href="https://zalo.me/g/lyyt7xg9lynqaitrl26l">
-    <img src="docs/release-images/qr-group-zalo.png" alt="Zalo Group QR" width="200" />
-  </a>
-</p>
-
-- 📲 **Quét QR** bằng app Zalo, hoặc
-- 💬 **Zalo:** [Tham gia nhóm hỗ trợ](https://zalo.me/g/lyyt7xg9lynqaitrl26l)
-
-### Nhóm Telegram
-Tham gia nhóm Telegram để trao đổi, hỏi đáp, nhận thông báo bản phát hành mới:
-
-<p align="left">
-  <a href="https://t.me/+KKJ3SJSx6PA3NDE1">
-    <img src="docs/release-images/qr-group-telegram.png" alt="Telegram Group QR" width="200" />
-  </a>
-</p>
-
-- 📲 **Quét QR** ở trên bằng app Telegram, hoặc
-- 💬 **Telegram:** [Tham gia group](https://t.me/+KKJ3SJSx6PA3NDE1)
-
-## Dịch vụ & Hỗ trợ
-
-Bạn cần triển khai ZCRM cho doanh nghiệp, custom thêm tính năng riêng, hoặc tích hợp với hệ thống có sẵn? Liên hệ trực tiếp tôi để được tư vấn:
-
-- 🌐 **Website:** [https://locnguyendata.com](https://locnguyendata.com)
-- 📧 **Email:** [locnt@locnguyendata.com](mailto:locnt@locnguyendata.com)
-- 💬 **Telegram:** [Tham gia group](https://t.me/+KKJ3SJSx6PA3NDE1)
-
-### Dịch vụ cung cấp
-- **Setup & deploy** ZCRM trên server riêng (VPS / dedicated / cloud)
-- **Customize** giao diện, workflow, AI prompt theo nghiệp vụ doanh nghiệp
-- **Phát triển tính năng mới** theo yêu cầu (CRM module, AI agent, automation, dashboard riêng)
-- **Tích hợp** với hệ thống có sẵn: ERP, CRM khác (HubSpot, Salesforce), payment gateway, kế toán
-- **Đào tạo & support** team sử dụng, vận hành, troubleshoot
-- **Mở rộng zca-js** — fix bug, thêm tính năng đặc thù, tối ưu chống block
+Báo lỗi / đề xuất: mở Issue tại [dutm706/Zalo-Manager](https://github.com/dutm706/Zalo-Manager/issues). Quy trình đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Miễn trừ trách nhiệm & Thông báo pháp lý
 
-**ZCRM** là dự án mã nguồn mở độc lập, không chính thức, do bên thứ ba phát triển. Dự án **không** liên kết, không được tài trợ, không được chứng nhận và không có bất kỳ mối quan hệ nào với Zalo hoặc Công ty Cổ phần VNG.
+**Zalo Manager** là dự án mã nguồn mở độc lập, không chính thức, do bên thứ ba phát triển. Dự án **không** liên kết, không được tài trợ, không được chứng nhận và không có bất kỳ mối quan hệ nào với Zalo hoặc Công ty Cổ phần VNG.
 
 "Zalo" là nhãn hiệu đã đăng ký của Công ty Cổ phần VNG. Mọi nhãn hiệu, nhãn hiệu dịch vụ và tên thương mại được nhắc tới trong dự án này thuộc sở hữu của chủ sở hữu tương ứng, được sử dụng duy nhất cho mục đích nhận diện và mô tả.
 
 Phần mềm này được cung cấp **chỉ cho mục đích học tập, nghiên cứu cá nhân và tự động hoá cá nhân hợp pháp**. Đây là công cụ dành cho lập trình viên để khám phá API nhắn tin từ góc độ nghiên cứu.
 
-ZCRM được xây dựng trên thư viện mã nguồn mở công khai `zca-js` (giấy phép MIT) thông qua cầu nối CLI `openzca`. **Không có mã nguồn độc quyền nào thuộc về Zalo hoặc VNG được sử dụng trong dự án này.**
+Zalo Manager được xây dựng trên thư viện mã nguồn mở công khai `zca-js` (giấy phép MIT) thông qua cầu nối CLI `openzca`. **Không có mã nguồn độc quyền nào thuộc về Zalo hoặc VNG được sử dụng trong dự án này.**
 
 Việc sử dụng công cụ tự động hoá **có thể vi phạm Điều khoản Dịch vụ của Zalo** và có thể dẫn tới việc tài khoản bị khoá hoặc hạn chế. Người dùng **chịu hoàn toàn trách nhiệm** đảm bảo việc sử dụng tuân thủ pháp luật hiện hành, các quy định liên quan, và Điều khoản Dịch vụ của Zalo.
 
 Phần mềm được cung cấp **"nguyên trạng" (as is)**, không kèm bất kỳ bảo đảm nào, dù rõ ràng hay ngầm định. Tác giả và những người đóng góp **không chịu trách nhiệm** đối với bất kỳ thiệt hại nào phát sinh từ việc sử dụng phần mềm này.
 
-Khi sử dụng ZCRM, bạn xác nhận rằng đã đọc, hiểu và chấp nhận các điều khoản trên, đồng thời tự chịu trách nhiệm và rủi ro khi sử dụng công cụ này.
+Khi sử dụng Zalo Manager, bạn xác nhận rằng đã đọc, hiểu và chấp nhận các điều khoản trên, đồng thời tự chịu trách nhiệm và rủi ro khi sử dụng công cụ này.
 
 ---
 
 ### Disclaimer & Legal Notice (English)
 
-**ZCRM** is an independent, unofficial, third-party open-source project. It is **not** affiliated with, endorsed by, sponsored by, or associated with Zalo or VNG Corporation in any way.
+**Zalo Manager** is an independent, unofficial, third-party open-source project. It is **not** affiliated with, endorsed by, sponsored by, or associated with Zalo or VNG Corporation in any way.
 
 "Zalo" is a registered trademark of VNG Corporation. All trademarks, service marks, and trade names referenced herein are the property of their respective owners and are used solely for identification and descriptive purposes.
 
 This software is provided **for educational purposes, personal research, and legitimate personal automation only**. It is intended as a developer tool for exploring messaging APIs from a research perspective.
 
-ZCRM is built on the publicly available `zca-js` open-source library (MIT license) via the `openzca` CLI bridge. **No proprietary code belonging to Zalo or VNG Corporation is included in this project.**
+Zalo Manager is built on the publicly available `zca-js` open-source library (MIT license) via the `openzca` CLI bridge. **No proprietary code belonging to Zalo or VNG Corporation is included in this project.**
 
 Using automation tools **may violate Zalo's Terms of Service** and could result in account suspension or restrictions. Users are **solely responsible** for ensuring their use complies with all applicable laws, regulations, and Zalo's Terms of Service.
 
 This software is provided **"as is"**, without warranty of any kind, express or implied. The authors and contributors **shall not be held liable** for any damages arising from the use of this software.
 
-By using ZCRM, you acknowledge that you understand and accept these terms and that you use this tool **at your own risk and responsibility**.
+By using Zalo Manager, you acknowledge that you understand and accept these terms and that you use this tool **at your own risk and responsibility**.
 
 ## Giấy phép
 
-Copyright © 2026 **Nguyễn Tiến Lộc**.
+Zalo Manager là **phần mềm tự do** phát hành theo **GNU Affero General Public License v3.0 (AGPL-3.0)** — xem [LICENSE](LICENSE) và [NOTICE](NOTICE).
 
-ZCRM là **phần mềm tự do** phát hành theo **GNU Affero General Public License v3.0 (AGPL-3.0)** —
-xem [LICENSE](LICENSE). Mã nguồn công khai: <https://github.com/locphamnguyen/ZaloCRM>.
+- Mã nguồn gốc **ZaloCRM** — Copyright © 2026 **Nguyễn Tiến Lộc** (<https://github.com/locphamnguyen/ZaloCRM>).
+- Phần sửa đổi và bổ sung (Automation, Marketing, Lead Pool, Facebook Lead Ads, đổi tên) — các tác giả Zalo Manager, cùng giấy phép AGPL-3.0.
+- Mã nguồn của bản này: <https://github.com/dutm706/Zalo-Manager>.
 
-### Copyleft + điều khoản mạng (AGPL §13) — bắt buộc
+### Nghĩa vụ khi phân phối / chạy dạng dịch vụ (AGPL §13)
 Mọi bản **phân phối lại HOẶC cung cấp dưới dạng dịch vụ qua mạng (SaaS)** — kể cả bản đã chỉnh sửa — **bắt buộc**:
-- Phát hành dưới cùng **AGPL-3.0**.
-- **Công khai mã nguồn đầy đủ** (kể cả phần bạn sửa) cho người dùng — gồm cả người dùng truy cập qua mạng.
-- Giữ nguyên thông báo bản quyền + giấy phép.
+- Phát hành dưới cùng **AGPL-3.0** và **công khai mã nguồn đầy đủ** cho người dùng (kể cả người dùng truy cập qua mạng — liên kết "Mã nguồn" ở trang đăng nhập).
+- Giữ nguyên thông báo bản quyền, giấy phép và **phần ghi công tác giả gốc** hiển thị trong ứng dụng (NOTICE, AGPL §7b).
 
-→ Không ai có thể biến ZCRM thành sản phẩm **đóng/độc quyền** (kể cả host SaaS) mà không mở mã nguồn.
+Muốn dùng phần mã gốc ZaloCRM **không** chịu ràng buộc copyleft: liên hệ tác giả gốc **locnt@locnguyendata.com**.
 
-### Giấy phép thương mại (dual-license)
-Nếu bạn muốn dùng ZCRM **không chịu ràng buộc copyleft của AGPL** (vd nhúng vào sản phẩm đóng,
-phân phối bản tuỳ biến không công khai mã, hoặc cung cấp SaaS độc quyền) → mua **giấy phép thương mại**.
-Liên hệ: **locnt@locnguyendata.com**.
-
-### Thương hiệu (Trademark)
-Tên **"ZCRM"**, logo và nhận diện thương hiệu **KHÔNG** được cấp theo AGPL (AGPL/GPL không cấp quyền
-nhãn hiệu). Bạn được fork và phân phối lại mã nguồn theo AGPL, nhưng **không được dùng tên/logo "ZCRM"**
-để đặt tên, quảng bá hay bán bản phái sinh nếu chưa được phép bằng văn bản. Hãy đổi tên thương hiệu cho bản fork của bạn.
+### Thương hiệu
+"ZaloCRM" và logo ZaloCRM thuộc tác giả gốc — Zalo Manager dùng tên và logo riêng. "Zalo" là nhãn hiệu đã đăng ký của Công ty Cổ phần VNG; Zalo Manager không liên kết với Zalo / VNG.
 
 ---
 
 ## Lời cảm ơn
 
-Xin chân thành cảm ơn:
-- [hsholding](https://github.com/hsholding) — vì những đóng góp ý tưởng, kinh nghiệm thực tế quý báu và codebase giúp đưa các logic và chức năng thiết thực vào sản phẩm
-- [vuongnguyenbinh/ZaloCRM](https://github.com/vuongnguyenbinh/ZaloCRM) — vì những ý tưởng và codebase cho dự án này
-- [darkamenosa/openzca](https://github.com/darkamenosa/openzca) — vì CLI tích hợp Zalo (zca-js wrapper) mà ZCRM dùng làm cầu nối tới các tài khoản Zalo
+- [Nguyễn Tiến Lộc — ZaloCRM](https://github.com/locphamnguyen/ZaloCRM) — mã nguồn gốc mà Zalo Manager phát triển tiếp
+- [hsholding](https://github.com/hsholding) — ý tưởng, kinh nghiệm thực tế và codebase đóng góp cho ZaloCRM
+- [vuongnguyenbinh/ZaloCRM](https://github.com/vuongnguyenbinh/ZaloCRM) — ý tưởng và codebase ban đầu
+- [darkamenosa/openzca](https://github.com/darkamenosa/openzca) — CLI tích hợp Zalo (zca-js wrapper) dùng làm cầu nối tới tài khoản Zalo
 
-
-Trên cơ sở những đóng góp ý tưởng và code của các tác giả trên, tôi xây dựng tiếp và phát triển ZCRM thành phiên bản hiện tại.
-
-> 📄 Bản gốc giấy phép MIT của 2 dự án source-fork (vuongnguyenbinh + darkamenosa) được lưu trong [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+> 📄 Bản gốc giấy phép MIT của các dự án source-fork được lưu trong [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).

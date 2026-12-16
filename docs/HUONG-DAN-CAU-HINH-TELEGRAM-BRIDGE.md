@@ -57,7 +57,7 @@ Cần cho tài khoản provisioner (MTProto). Xem ảnh từng bước trong
 [user-guide/07i-telegram-bridge.md](user-guide/07i-telegram-bridge.md) — tóm tắt:
 
 1. Vào [my.telegram.org](https://my.telegram.org) → đăng nhập bằng **số điện thoại** tài khoản công ty (nhập mã xác nhận Telegram gửi).
-2. Chọn **API development tools** → tạo app (App title/Short name tuỳ ý, vd `zalocrmbridge`).
+2. Chọn **API development tools** → tạo app (App title/Short name tuỳ ý, vd `zalomanagerbridge`).
 3. Ghi lại **App api_id** (số) + **App api_hash** (chuỗi) → điền `TELEGRAM_PROVISIONER_API_ID` / `TELEGRAM_PROVISIONER_API_HASH`.
 
 ---
@@ -70,7 +70,7 @@ Session = chuỗi đăng nhập sẵn của tài khoản provisioner (để CRM 
 
 **Bước 1 — gửi OTP:**
 ```bash
-cd /root/0project/ZCRM
+cd /root/0project/Zalo Manager
 set -a; . ./.env; set +a   # nạp API_ID/API_HASH từ .env
 docker compose exec -T \
   -e API_ID="$TELEGRAM_PROVISIONER_API_ID" \
@@ -106,7 +106,7 @@ TELEGRAM_PROVISIONER_SESSION=<FINAL_SESSION>
 ## 5. Restart + kiểm tra
 
 ```bash
-cd /root/0project/ZCRM
+cd /root/0project/Zalo Manager
 docker compose up -d --force-recreate app
 docker compose logs app | grep -i telegram-bridge
 ```

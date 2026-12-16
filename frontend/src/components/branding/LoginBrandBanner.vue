@@ -10,7 +10,7 @@
         <img :src="logo" :alt="name" @error="onLogoError" />
       </div>
       <h1 class="brand-name">{{ name }}</h1>
-      <div class="brand-product">CRM</div>
+      <div v-if="name !== 'Zalo Manager'" class="brand-product">Zalo Manager</div>
       <div class="brand-divider"></div>
       <p v-if="slogan" class="brand-slogan">{{ slogan }}</p>
     </div>
@@ -28,7 +28,7 @@ const props = defineProps<{
   copyright?: string | null;
 }>();
 
-const DEFAULT_LOGO = '/brand/hs-monogram.png';
+const DEFAULT_LOGO = '/brand/zalo-manager-mark-white.png';
 const logo = ref(props.logoUrl || DEFAULT_LOGO);
 
 // Logo cấu hình hỏng (404/URL sai) → fallback ảnh mặc định.

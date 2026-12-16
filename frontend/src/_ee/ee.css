@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Khung trang dùng chung cho Automation / Marketing / Lead Pool / Facebook (dựa trên token HS theme). */
+.ee-page { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--surface-2); }
+.ee-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 24px; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.ee-title { font-size: 18px; font-weight: 700; color: var(--ink); }
+.ee-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; max-width: 760px; }
+.ee-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ee-body { flex: 1; min-height: 0; overflow: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+.ee-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.ee-stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.ee-stat .v { font-size: 22px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ee-stat .l { font-size: 12px; color: var(--ink-3); }
+.ee-empty { text-align: center; padding: 48px 16px; color: var(--ink-3); }
+.ee-empty .v-icon { color: var(--ink-4); margin-bottom: 8px; }
+.ee-muted { color: var(--ink-3); font-size: 12px; }
+.ee-row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.ee-link { color: var(--brand); cursor: pointer; font-weight: 600; text-decoration: none; }
+.ee-link:hover { text-decoration: underline; }
+.ee-section-title { font-size: 13px; font-weight: 700; color: var(--ink-2); margin: 4px 0 8px; text-transform: uppercase; letter-spacing: .03em; }
+.ee-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ee-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 760px) { .ee-grid-2, .ee-grid-3 { grid-template-columns: 1fr; } .ee-top { flex-direction: column; align-items: flex-start; } }
+.ee-progress { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; min-width: 90px; }
+.ee-progress > span { display: block; height: 100%; background: var(--brand); }
+.ee-progress > span.fail { background: var(--error); }
+.ee-tbl-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: auto; }

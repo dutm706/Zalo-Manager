@@ -1,4 +1,4 @@
-# Hướng dẫn cài đặt ZaloCRM
+# Hướng dẫn cài đặt Zalo Manager
 
 ## Bước 1: Chuẩn bị VPS
 
@@ -30,11 +30,11 @@ docker compose version
 ## Bước 2: Tải mã nguồn
 
 ```bash
-# Tải ZaloCRM từ GitHub
-git clone https://github.com/locphamnguyen/ZaloCRM.git
+# Tải Zalo Manager từ GitHub
+git clone https://github.com/dutm706/Zalo-Manager.git
 
 # Vào thư mục dự án
-cd ZaloCRM
+cd Zalo-Manager
 ```
 
 ## Bước 3: Cấu hình
@@ -85,7 +85,7 @@ docker compose up -d --build
 
 Chờ cho tới khi hiện:
 ```
-Container zalo-crm-app Started
+Container zalo-manager-app Started
 ```
 
 **Kiểm tra hoạt động:**
@@ -95,9 +95,9 @@ Container zalo-crm-app Started
 docker compose ps
 
 # Kết quả mong đợi: 3 container đều "Up"
-# - zalo-crm-app    Up
-# - zalo-crm-db     Up (healthy)
-# - zalo-crm-backup Up (healthy)
+# - zalo-manager-app    Up
+# - zalo-manager-db     Up (healthy)
+# - zalo-manager-backup Up (healthy)
 ```
 
 ## Bước 5: Truy cập lần đầu
@@ -141,7 +141,7 @@ sudo mv cloudflared /usr/local/bin/
 cloudflared tunnel login
 
 # Tạo tunnel
-cloudflared tunnel create zalocrm
+cloudflared tunnel create zalomanager
 
 # Cấu hình
 cat > ~/.cloudflared/config.yml << EOF
@@ -167,7 +167,7 @@ cloudflared tunnel run
 Chạy lần lượt 4 lệnh:
 
 ```bash
-cd ZaloCRM
+cd Zalo-Manager
 
 # 1. Tải mã nguồn phiên bản mới
 git pull
@@ -176,7 +176,7 @@ git pull
 docker compose up -d --build
 
 # 3. Cập nhật CẤU TRÚC database (BẮT BUỘC — áp các thay đổi bảng/cột mới)
-docker exec zalo-crm-app npx prisma migrate deploy
+docker exec zalo-manager-app npx prisma migrate deploy
 
 # 4. Khởi động lại app để dùng cấu trúc mới
 docker compose restart app
@@ -213,14 +213,14 @@ Hệ thống **tự động sao lưu** hàng ngày vào thư mục `backups/`:
 
 ```bash
 # Tạo bản sao lưu ngay
-docker exec zalo-crm-db pg_dump -U crmuser zalocrm > backup-manual.sql
+docker exec zalo-manager-db pg_dump -U zmuser zalomanager > backup-manual.sql
 ```
 
 **Khôi phục từ bản sao lưu:**
 
 ```bash
 # Khôi phục database
-cat backup-manual.sql | docker exec -i zalo-crm-db psql -U crmuser zalocrm
+cat backup-manual.sql | docker exec -i zalo-manager-db psql -U zmuser zalomanager
 ```
 
 ---
@@ -253,7 +253,7 @@ docker compose restart app
 
 ```bash
 # Truy cập database trực tiếp
-docker exec -it zalo-crm-db psql -U crmuser zalocrm
+docker exec -it zalo-manager-db psql -U zmuser zalomanager
 
 # Xem email admin
 SELECT email, role FROM users WHERE role = 'owner';

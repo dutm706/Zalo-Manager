@@ -15,5 +15,5 @@
     "sourceMap": true
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist", "src/modules/integrations/facebook-leadads", "src/modules/integrations/_shared"]
+  "exclude": ["node_modules", "dist"]
 }

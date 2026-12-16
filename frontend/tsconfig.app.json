@@ -6,7 +6,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@ee/*": ["./src/_ee/*", "./src/_ee-stubs/*"]
+      "@ee/*": ["./src/_ee/*"]
     },
     "skipLibCheck": true,
 

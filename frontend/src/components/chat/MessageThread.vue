@@ -1744,7 +1744,7 @@ function onSenderClick(msg: Message) {
 // conversation.externalThreadId (UID KH NHÌN TỪ NICK ĐANG XEM) thay vì contact.zaloUid
 // (UID cấp Contact cha = UID của 1 nick khác). KH được nhiều nick chat → contact.zaloUid
 // lệch nick hiện tại → getUserInfo qua nick này fail "Tham số không hợp lệ". Khớp các chỗ
-// khác trong file đã dùng externalThreadId (dòng 1459/1706). [[reference_zalocrm_per_nick_uid_ui_trap]]
+// khác trong file đã dùng externalThreadId (dòng 1459/1706). [[reference_zalomanager_per_nick_uid_ui_trap]]
 const canClickHeader = computed(() => {
   const conv = props.conversation;
   return !!(conv && conv.threadType !== 'group' && (conv.externalThreadId || conv.contact?.zaloUid));

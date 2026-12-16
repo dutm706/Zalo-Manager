@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 #
-# install.sh — Bootstrap 1 LỆNH cho ZCRM Community.
+# install.sh — Bootstrap 1 LỆNH cho Zalo Manager Community.
 #
 # Tự động: kiểm tra môi trường (Docker, Docker Compose, git, openssl, curl) → cài phần
 # còn thiếu → TẢI mã nguồn (clone) nếu CÀI MỚI / git pull nếu ĐÃ CÓ → chạy deploy
-# (zalocrm-deploy.sh tự phát hiện cài mới vs nâng cấp, backup DB, migrate, health).
+# (zalo-manager-deploy.sh tự phát hiện cài mới vs nâng cấp, backup DB, migrate, health).
 #
 # Chạy 1 lệnh (cài mới hoặc cập nhật đều được):
-#   curl -fsSL https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.sh | bash
 # Hoặc tải về rồi chạy:
 #   bash install.sh
 #
 # Tuỳ biến qua biến môi trường:
-#   ZCRM_DIR=/srv/zcrm   curl ... | bash      # thư mục cài (mặc định: $HOME/zcrm)
-#   ZCRM_BRANCH=main     curl ... | bash      # nhánh git (mặc định: main)
+#   ZM_DIR=/srv/zalo-manager   curl ... | bash      # thư mục cài (mặc định: $HOME/zalo-manager)
+#   ZM_BRANCH=main     curl ... | bash      # nhánh git (mặc định: main)
 #   SKIP_DEPLOY=1        curl ... | bash      # chỉ tải/cập nhật nguồn, KHÔNG deploy
 #
 # Hệ điều hành:
@@ -23,9 +23,9 @@
 #
 set -euo pipefail
 
-REPO_URL="${ZCRM_REPO:-https://github.com/locphamnguyen/ZaloCRM.git}"
-APP_DIR="${ZCRM_DIR:-$HOME/zcrm}"
-BRANCH="${ZCRM_BRANCH:-main}"
+REPO_URL="${ZM_REPO:-https://github.com/dutm706/Zalo-Manager.git}"
+APP_DIR="${ZM_DIR:-$HOME/zalo-manager}"
+BRANCH="${ZM_BRANCH:-main}"
 
 c_blue=$'\033[1;36m'; c_grn=$'\033[1;32m'; c_yel=$'\033[1;33m'; c_red=$'\033[1;31m'; c_off=$'\033[0m'
 log()  { echo "${c_blue}▶${c_off} $*"; }
@@ -107,7 +107,7 @@ fetch_source() {
     git -C "$APP_DIR" reset --hard "origin/$BRANCH" -q
     ok "Đã cập nhật mã nguồn nhánh $BRANCH."
   else
-    [ -e "$APP_DIR" ] && [ ! -d "$APP_DIR/.git" ] && die "'$APP_DIR' đã tồn tại nhưng không phải repo git. Chọn ZCRM_DIR khác."
+    [ -e "$APP_DIR" ] && [ ! -d "$APP_DIR/.git" ] && die "'$APP_DIR' đã tồn tại nhưng không phải repo git. Chọn ZM_DIR khác."
     log "TẢI mã nguồn về '$APP_DIR' (clone nhánh $BRANCH)…"
     git clone --depth 1 -b "$BRANCH" "$REPO_URL" "$APP_DIR" -q
     ok "Đã tải mã nguồn."
@@ -116,7 +116,7 @@ fetch_source() {
 
 # ── Luồng chính ─────────────────────────────────────────────────────────────────
 echo "═══════════════════════════════════════════════"
-echo "  ZCRM — Cài đặt / Cập nhật TỰ ĐỘNG (1 lệnh)"
+echo "  Zalo Manager — Cài đặt / Cập nhật TỰ ĐỘNG (1 lệnh)"
 echo "═══════════════════════════════════════════════"
 log "Thư mục cài: $APP_DIR   |   Nhánh: $BRANCH"
 
@@ -127,7 +127,7 @@ wait_docker
 fetch_source
 
 cd "$APP_DIR"
-[ -x scripts/zalocrm-deploy.sh ] || chmod +x scripts/zalocrm-deploy.sh 2>/dev/null || true
+[ -x scripts/zalo-manager-deploy.sh ] || chmod +x scripts/zalo-manager-deploy.sh 2>/dev/null || true
 
 # SKIP_DEPLOY=1 → chỉ tải/cập nhật mã nguồn, KHÔNG build/chạy (dùng để chuẩn bị nguồn / CI / test).
 if [ "${SKIP_DEPLOY:-0}" = "1" ]; then
@@ -136,10 +136,10 @@ else
   log "Chạy deploy (tự phát hiện cài mới / nâng cấp)…"
   # Dùng sudo cho docker nếu user chưa thuộc nhóm docker trong phiên hiện tại.
   if docker info >/dev/null 2>&1; then
-    bash scripts/zalocrm-deploy.sh "${1:-auto}"
+    bash scripts/zalo-manager-deploy.sh "${1:-auto}"
   else
     warn "Phiên hiện tại chưa có quyền docker → chạy deploy bằng sudo."
-    $SUDO bash scripts/zalocrm-deploy.sh "${1:-auto}"
+    $SUDO bash scripts/zalo-manager-deploy.sh "${1:-auto}"
   fi
 fi
 

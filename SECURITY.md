@@ -1,21 +1,14 @@
-# Security Policy
+# Chính sách bảo mật
 
-## Supported Versions
+## Phiên bản được hỗ trợ
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+| Phiên bản | Hỗ trợ bản vá bảo mật |
+| --------- | --------------------- |
+| 3.5.x     | ✅                    |
+| < 3.5     | ❌ — nâng cấp lên 3.5 |
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Báo lỗ hổng
 
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Vui lòng **không** mở Issue công khai. Gửi báo cáo riêng qua
+**GitHub → tab Security → Report a vulnerability** tại <https://github.com/dutm706/Zalo-Manager>,
+kèm mô tả, bước tái hiện và mức ảnh hưởng. Bạn sẽ nhận phản hồi xác nhận trong vòng 7 ngày.

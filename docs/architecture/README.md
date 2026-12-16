@@ -1,6 +1,6 @@
-# Kiến trúc code ZCRM
+# Kiến trúc code Zalo Manager
 
-Sơ đồ kiến trúc của ZCRM (fork `upstream` — CRM quản lý nhiều nick Zalo cá nhân trên 1 web app), tạo ngày **2026-06-16** bằng `/diagram`.
+Sơ đồ kiến trúc của Zalo Manager (fork `upstream` — CRM quản lý nhiều nick Zalo cá nhân trên 1 web app), tạo ngày **2026-06-16** bằng `/diagram`.
 
 Mỗi sơ đồ có bộ 3 file:
 - `.mmd` — nguồn Mermaid (sửa file này rồi re-render là cách cập nhật chuẩn).
@@ -13,7 +13,7 @@ Mỗi sơ đồ có bộ 3 file:
 
 ## 1. Kiến trúc tổng thể
 
-![System architecture](./zalocrm-system-architecture.png)
+![System architecture](./zalo-manager-system-architecture.png)
 
 - **Frontend** (Vue 3 + Vite + Pinia + Vuetify): 25 views, gọi backend qua REST (composables `use-*`) và nhận patch realtime qua Socket.IO client.
 - **Backend** (Node ESM + Fastify 5 + Prisma 7): entry `app.ts` → 23 module nghiệp vụ → ghi DB và phát event qua `shared/realtime`.
@@ -22,7 +22,7 @@ Mỗi sơ đồ có bộ 3 file:
 
 ## 2. Bản đồ 23 module backend
 
-![Backend modules](./zalocrm-backend-modules.png)
+![Backend modules](./zalo-manager-backend-modules.png)
 
 | Nhóm | Module |
 |---|---|
@@ -35,7 +35,7 @@ Mỗi sơ đồ có bộ 3 file:
 
 ## 3. Mô hình dữ liệu gốc — Contact vs Friend
 
-![Data model](./zalocrm-data-model.png)
+![Data model](./zalo-manager-data-model.png)
 
 Quyết định gốc: mô hình **"2 cuốn sổ"**.
 - **`Contact`** = KH Cha, góc nhìn manager/danh sách/dashboard — lưu thuộc tính con người + aggregate (score/status/counter cache). KH Cha hiển thị = `contacts WHERE merged_into IS NULL`.

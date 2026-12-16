@@ -13,10 +13,8 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-// Open-core: extension settings items merged in by group id (empty in Community).
+// Mục cài đặt Lead Pool / Facebook Lead Ads (bundle src/_ee) gộp vào nhóm tương ứng.
 import { eeSettingsItems } from '@ee/nav';
-// Open-core: edition flag — gate items whose code stays in Community but UI is hidden.
-import { isExtension } from '@ee/edition';
 
 export type SettingsPermission = 'everyone' | 'admin' | 'owner';
 
@@ -33,8 +31,6 @@ export interface SettingsItem {
   comingSoon?: boolean;
   /** Search alias bổ sung (vd "phân quyền" → tìm "roles") */
   aliases?: string[];
-  /** Open-core: item chỉ hiện ở bản Extension (code vẫn ở Community, chỉ ẩn menu). */
-  extensionOnly?: boolean;
 }
 
 export interface SettingsGroup {
@@ -67,7 +63,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
       // "Tài khoản của tôi" (1 trang: avatar + thông tin + đổi mật khẩu modal).
       { id: 'account', label: 'Tài khoản của tôi', icon: 'mdi-account-outline', route: '/settings/personal/profile', permission: 'everyone', aliases: ['hồ sơ', 'profile', 'avatar', 'ảnh đại diện', 'đổi mật khẩu', 'mật khẩu', 'password', 'tài khoản'] },
       // Riêng Tư 2026-06-06: trỏ thẳng tab Privacy trong trang Zalo (nơi quản lý DUY NHẤT).
-      { id: 'privacy', label: 'Riêng tư', icon: 'mdi-shield-lock-outline', route: '/settings/channels/zalo?tab=privacy', permission: 'everyone', extensionOnly: true, aliases: ['privacy', 'otp', 'riêng tư', 'blur', 'nick chính'] },
+      { id: 'privacy', label: 'Riêng tư', icon: 'mdi-shield-lock-outline', route: '/settings/channels/zalo?tab=privacy', permission: 'everyone', aliases: ['privacy', 'otp', 'riêng tư', 'blur', 'nick chính'] },
       { id: 'notifications', label: 'Thông báo của tôi', icon: 'mdi-bell-outline', route: '/settings/channels/zalo?tab=internal-contact', permission: 'everyone', aliases: ['internal contact', 'liên lạc nội bộ', 'system notify', 'thông báo zalo'] },
     ],
   },
@@ -161,7 +157,6 @@ export function useSettingsNav() {
         ...g,
         items: g.items.filter(
           (item) =>
-            (!item.extensionOnly || isExtension) &&
             (!item.resource || auth.canAccess(item.resource, item.action)),
         ),
       }))

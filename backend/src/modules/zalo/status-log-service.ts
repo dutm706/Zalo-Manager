@@ -9,7 +9,7 @@
  * Invariant: ĐÚNG 1 record có endedAt=NULL per account ở mọi thời điểm.
  * Enforced bởi partial unique index `zalo_account_status_log_one_open_per_account_idx`.
  *
- * Xem design doc: ~/.gstack/projects/zalocrm/EVO-THANH-private-hs-design-20260522-184345.md
+ * Xem design doc: ~/.gstack/projects/zalomanager/EVO-THANH-private-hs-design-20260522-184345.md
  */
 import { prisma, tenantTransaction } from '../../shared/database/prisma-client.js';
 import { logger } from '../../shared/utils/logger.js';

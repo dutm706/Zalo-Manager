@@ -1,25 +1,25 @@
 <#
-  install.ps1 — Bootstrap 1 LỆNH cho ZCRM Community trên WINDOWS (PowerShell, không cần WSL thủ công).
+  install.ps1 — Bootstrap 1 LỆNH cho Zalo Manager Community trên WINDOWS (PowerShell, không cần WSL thủ công).
 
   Tự động: kiểm tra Docker Desktop + Git → cài qua winget nếu thiếu → TẢI mã nguồn (clone)
-  nếu CÀI MỚI / git pull nếu ĐÃ CÓ → gọi lại scripts\zalocrm-deploy.sh qua Git Bash
+  nếu CÀI MỚI / git pull nếu ĐÃ CÓ → gọi lại scripts\zalo-manager-deploy.sh qua Git Bash
   (tái dùng đúng logic deploy: sinh .env, backup DB, build, migrate, health).
 
   Chạy 1 lệnh trong PowerShell:
-    irm https://raw.githubusercontent.com/locphamnguyen/ZaloCRM/main/scripts/install.ps1 | iex
+    irm https://raw.githubusercontent.com/dutm706/Zalo-Manager/main/scripts/install.ps1 | iex
 
   Tuỳ biến (đặt biến môi trường trước khi chạy):
-    $env:ZCRM_DIR    = "D:\zcrm"   # thư mục cài (mặc định: %USERPROFILE%\zcrm)
-    $env:ZCRM_BRANCH = "main"      # nhánh git (mặc định: main)
+    $env:ZM_DIR    = "D:\zalo-manager"   # thư mục cài (mặc định: %USERPROFILE%\zalo-manager)
+    $env:ZM_BRANCH = "main"      # nhánh git (mặc định: main)
     $env:SKIP_DEPLOY = "1"         # chỉ tải/cập nhật nguồn, KHÔNG deploy
 
   Yêu cầu: Windows 10/11 (winget), Docker Desktop (bật WSL2 backend khi cài).
 #>
 $ErrorActionPreference = 'Stop'
 
-$RepoUrl = if ($env:ZCRM_REPO)   { $env:ZCRM_REPO }   else { 'https://github.com/locphamnguyen/ZaloCRM.git' }
-$AppDir  = if ($env:ZCRM_DIR)    { $env:ZCRM_DIR }    else { Join-Path $env:USERPROFILE 'zcrm' }
-$Branch  = if ($env:ZCRM_BRANCH) { $env:ZCRM_BRANCH } else { 'main' }
+$RepoUrl = if ($env:ZM_REPO)   { $env:ZM_REPO }   else { 'https://github.com/dutm706/Zalo-Manager.git' }
+$AppDir  = if ($env:ZM_DIR)    { $env:ZM_DIR }    else { Join-Path $env:USERPROFILE 'zalo-manager' }
+$Branch  = if ($env:ZM_BRANCH) { $env:ZM_BRANCH } else { 'main' }
 
 function Log  ($m) { Write-Host "▶ $m" -ForegroundColor Cyan }
 function Ok   ($m) { Write-Host "✓ $m" -ForegroundColor Green }
@@ -87,7 +87,7 @@ function Fetch-Source {
     git -C $AppDir reset --hard "origin/$Branch" -q
     Ok "Đã cập nhật mã nguồn nhánh $Branch."
   } elseif (Test-Path $AppDir) {
-    Die "'$AppDir' đã tồn tại nhưng không phải repo git. Chọn `$env:ZCRM_DIR khác."
+    Die "'$AppDir' đã tồn tại nhưng không phải repo git. Chọn `$env:ZM_DIR khác."
   } else {
     Log "TẢI mã nguồn về '$AppDir' (clone nhánh $Branch)…"
     git clone --depth 1 -b $Branch $RepoUrl $AppDir -q
@@ -97,7 +97,7 @@ function Fetch-Source {
 
 # ── Luồng chính ─────────────────────────────────────────────────────────────────
 Write-Host "═══════════════════════════════════════════════"
-Write-Host "  ZCRM — Cài đặt / Cập nhật TỰ ĐỘNG (Windows)"
+Write-Host "  Zalo Manager — Cài đặt / Cập nhật TỰ ĐỘNG (Windows)"
 Write-Host "═══════════════════════════════════════════════"
 Log "Thư mục cài: $AppDir   |   Nhánh: $Branch"
 
@@ -114,8 +114,8 @@ if ($env:SKIP_DEPLOY -eq '1') {
   Log "Chạy deploy qua Git Bash (tự phát hiện cài mới / nâng cấp)…"
   Push-Location $AppDir
   try {
-    & $bash -lc "cd ""$($AppDir -replace '\\','/')"" && ./scripts/zalocrm-deploy.sh auto"
-    if ($LASTEXITCODE -ne 0) { Die "Deploy thất bại (mã $LASTEXITCODE). Xem log phía trên / 'docker logs zalo-crm-app'." }
+    & $bash -lc "cd ""$($AppDir -replace '\\','/')"" && ./scripts/zalo-manager-deploy.sh auto"
+    if ($LASTEXITCODE -ne 0) { Die "Deploy thất bại (mã $LASTEXITCODE). Xem log phía trên / 'docker logs zalo-manager-app'." }
   } finally { Pop-Location }
 }
 

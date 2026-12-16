@@ -3,7 +3,7 @@
 /**
  * video-processor.ts — Native video send for Zalo: ffmpeg detection, thumbnail generation,
  * upload orchestration, and fallback to plain attachment.
- * Ported from openzca/src/lib/video-send.ts with ZaloCRM service adapter.
+ * Ported from openzca/src/lib/video-send.ts with Zalo Manager service adapter.
  */
 import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -125,7 +125,7 @@ export async function probeVideoFile(filePath: string): Promise<VideoProbeMetada
 }
 
 export async function generateThumbnail(videoPath: string): Promise<GeneratedThumbnail> {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'zalocrm-video-thumb-'));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'zalo-manager-video-thumb-'));
   const outputPath = path.join(dir, 'thumbnail.jpg');
 
   try {

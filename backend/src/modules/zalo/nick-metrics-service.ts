@@ -6,7 +6,7 @@
  * Per-nick per-day metrics derived from existing tables (Messages + FriendshipAttempt)
  * + thin event log (PhoneSearchEvent). KHÔNG duplicate state vào DailyMessageStat.
  *
- * Xem design doc: ~/.gstack/projects/zalocrm/EVO-THANH-private-hs-design-metrics-20260522-211224.md
+ * Xem design doc: ~/.gstack/projects/zalomanager/EVO-THANH-private-hs-design-metrics-20260522-211224.md
  *
  * Caching: in-memory Map TTL 60s. Automation gate có thể bypass với force=true.
  */
