@@ -2674,10 +2674,35 @@ model AutomationBroadcast {
   createdBy User                 @relation("BroadcastCreatedBy", fields: [createdById], references: [id])
   triggers  AutomationTrigger[]  @relation("TriggerBroadcast")
   campaigns AutomationCampaign[] @relation("CampaignBroadcast")
+  recipients BroadcastRecipient[]
 
   @@index([orgId, channel, state])
   @@index([scheduledAt])
   @@map("automation_broadcasts")
+}
+
+// BroadcastRecipient — Zalo Manager 2026-12-16. 1 dòng / khách / lượt chạy (recurring tăng runNo).
+// status: pending → sending → sent | failed | skipped. Worker từng nick claim bằng SKIP LOCKED.
+model BroadcastRecipient {
+  id             String    @id @default(uuid())
+  orgId          String    @map("org_id")
+  broadcastId    String    @map("broadcast_id")
+  runNo          Int       @default(1) @map("run_no")
+  contactId      String    @map("contact_id")
+  nickId         String    @map("nick_id")
+  conversationId String?   @map("conversation_id")
+  status         String    @default("pending")
+  error          String?
+  lockedAt       DateTime? @map("locked_at")
+  sentAt         DateTime? @map("sent_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  broadcast AutomationBroadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+
+  @@unique([broadcastId, runNo, contactId])
+  @@index([nickId, status])
+  @@index([broadcastId, status])
+  @@map("broadcast_recipients")
 }
 
 // AutomationCampaign — runtime materialize của Trigger hoặc Broadcast.
@@ -3140,6 +3165,10 @@ model CareSession {
   // KHÔNG ảnh hưởng KH đang chạy (Codex #10). NULL = dùng rules live của sequence (fallback).
   rulesSnapshot   Json? @map("rules_snapshot")
 
+  // Zalo Manager 2026-12-16 — con trỏ bước kế tiếp + thời điểm chạy (worker từng nick quét).
+  nextStepIdx Int?      @map("next_step_idx")
+  nextRunAt   DateTime? @map("next_run_at")
+
   openedAt DateTime  @default(now()) @map("opened_at")
   closedAt DateTime? @map("closed_at")
 
@@ -3157,6 +3186,7 @@ model CareSession {
   @@index([sourceTriggerId, state])
   // List "Phiên chăm sóc" theo sale (RBAC scope, D-frontend).
   @@index([orgId, ownerUserId, state])
+  @@index([nickId, state, nextRunAt], map: "care_sessions_nick_due_idx")
   @@map("care_sessions")
 }
 

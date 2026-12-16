@@ -3,11 +3,8 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useToast } from '@/composables/use-toast';
-// Open-core: extension route injection (empty in Community edition via @ee stub).
+// Route Marketing / Lead Pool / Facebook Lead Ads / báo cáo Automation (bundle src/_ee).
 import { eeSettingsChildren, eeReportsChildren, eeTopRoutes } from '@ee/routes';
-// Edition flag (open-core): EE=true, Community=false. Dùng để chỉ đăng ký menu
-// Marketing CE khi KHÔNG phải EE (tránh đụng /marketing của EE trong eeTopRoutes).
-import { isExtension } from '@ee/edition';
 
 const routes: RouteRecordRaw[] = [
   {
@@ -117,14 +114,10 @@ const routes: RouteRecordRaw[] = [
       { path: 'personal/profile',       name: 'Settings.Profile',       component: () => import('@/views/settings/PersonalAccountPage.vue') },
       // Đổi mật khẩu giờ là modal trong trang Tài khoản → giữ link cũ không gãy bằng redirect.
       { path: 'personal/password',      name: 'Settings.Password',      redirect: '/settings/personal/profile' },
-      { path: 'personal/notifications', name: 'Settings.Notifications', component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'notifications' } },
-      { path: 'personal/theme',         name: 'Settings.Theme',         component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'theme' } },
-      { path: 'personal/sessions',      name: 'Settings.Sessions',      component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'sessions' } },
 
       // 🏢 Org
       { path: 'org/profile', name: 'Settings.OrgProfile', component: () => import('@/components/settings/OrgSettings.vue'), meta: { resource: 'settings' } },
       { path: 'org/system-notifications', name: 'Settings.SystemNotifications', component: () => import('@/views/settings/SystemNotificationsPage.vue'), meta: { resource: 'settings' } },
-      { path: 'org/billing', name: 'Settings.Billing',   component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'billing' }, meta: { resource: 'settings' } },
       { path: 'org/audit',   name: 'Settings.Audit',     component: () => import('@/views/settings/AuditLogView.vue'), meta: { resource: 'audit_log' } },
 
       // 👥 Team — Variant C menu reorg 2026-05-22: legacy team/* redirect → rbac/*
@@ -149,26 +142,17 @@ const routes: RouteRecordRaw[] = [
       { path: 'crm/scoring',     name: 'Settings.Scoring',     component: () => import('@/views/ScoringSettingsView.vue'), meta: { resource: 'settings' } },
       // Lịch hẹn → nhắc hẹn Zalo (2026-06-16) — bật/tắt + delay phút gửi link đánh dấu.
       { path: 'crm/appointments', name: 'Settings.Appointments', component: () => import('@/views/settings/AppointmentSettingsPage.vue'), meta: { resource: 'settings' } },
-      { path: 'crm/stuck',       name: 'Settings.Stuck',       component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'stuck' }, meta: { resource: 'settings' } },
-      { path: 'crm/folders',     name: 'Settings.Folders',     component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'folders' }, meta: { resource: 'settings' } },
-      { path: 'crm/templates',   name: 'Settings.Templates',   component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'templates' }, meta: { resource: 'settings' } },
-      // Lead Pool routes → extension bundle (eeSettingsChildren).
       // M53 2026-05-30 — Trợ Lý AI Virtual Chat
       { path: 'crm/ai-assistant',      name: 'Settings.AiAssistant',     component: () => import('@/views/settings/AiAssistantPage.vue'), meta: { resource: 'settings' } },
       // 🔌 Channels & Integrations
       { path: 'channels/zalo',             name: 'Settings.ZaloAccounts',    component: () => import('@/views/ZaloAccountsView.vue'), meta: { resource: 'zalo_account' } },
       // 2026-06-18 — Trần SDK dời sang Cài đặt (gate 'settings', KHÔNG 'zalo_account') → sale ko đổi được.
       { path: 'channels/sdk-limits',       name: 'Settings.SdkLimits',       component: () => import('@/views/settings/SdkLimitsSettingsPage.vue'), meta: { resource: 'settings' } },
-      // Facebook Lead Ads route → extension bundle (eeSettingsChildren).
-      { path: 'channels/rate-limit',       name: 'Settings.RateLimit',       component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'rate-limit' }, meta: { resource: 'settings' } },
       // Automation tech-settings route → extension bundle (eeSettingsChildren).
       { path: 'channels/integrations',     name: 'Settings.Integrations',    component: () => import('@/views/IntegrationsView.vue'), meta: { resource: 'settings' } },
 
       // 🛠 Dev & API
       { path: 'dev/api',           name: 'Settings.Api',          component: () => import('@/views/ApiSettingsView.vue'), meta: { resource: 'webhook' } },
-      { path: 'dev/public-token',  name: 'Settings.PublicToken',  component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'public-token' }, meta: { resource: 'settings' } },
-      { path: 'dev/feature-flags', name: 'Settings.FeatureFlags', component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'feature-flags' }, meta: { resource: 'settings' } },
-      { path: 'dev/backup',        name: 'Settings.Backup',       component: () => import('@/views/settings/SettingsComingSoon.vue'), props: { feature: 'backup' }, meta: { resource: 'settings' } },
       ...eeSettingsChildren,
     ],
   },
@@ -209,30 +193,12 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/views/GroupsView.vue'),
     meta: { requiresAuth: true },
   },
-  // Open-core: menu Marketing cho bản COMMUNITY — chỉ Quét nhóm + Tệp khách hàng.
-  // Gate !isExtension → KHÔNG đăng ký khi là EE (EE đã có /marketing riêng trong eeTopRoutes).
-  ...(!isExtension
-    ? [{
-        path: '/marketing',
-        component: () => import('@/views/marketing/CommunityMarketingShell.vue'),
-        meta: { requiresAuth: true },
-        children: [
-          { path: '', redirect: '/marketing/group-scan' },
-          // E1 — Quét nhóm & thành viên (group scan).
-          { path: 'group-scan', name: 'CE.GroupScan', component: () => import('@/views/GroupScanView.vue'), meta: { requiresAuth: true } },
-          // Tệp khách hàng (Customer Lists) — open-core, dùng được ở Community.
-          { path: 'lists', name: 'CE.Lists', component: () => import('@/views/marketing/ListsView.vue'), meta: { requiresAuth: true } },
-          { path: 'lists/:id', name: 'CE.ListDetail', component: () => import('@/views/marketing/ListDetailView.vue'), meta: { requiresAuth: true } },
-        ],
-      } as RouteRecordRaw]
-    : []),
   {
     path: '/friends',
     name: 'Friends',
     component: () => import('@/views/FriendsView.vue'),
     meta: { requiresAuth: true, resource: 'friend' },
   },
-  // Open-core: extension top-level routes (empty in Community edition).
   ...eeTopRoutes,
   {
     path: '/:pathMatch(.*)*',

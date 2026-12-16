@@ -230,11 +230,6 @@
     </div>
 
     <!-- Entries table -->
-    <LeadNotifyTimeline
-      v-if="currentList?.leadNotifyEnabled"
-      :list-id="listId"
-      @open-entry="onTimelineOpenEntry"
-    />
 
     <div class="entries-wrap">
       <table class="tbl entries-table">
@@ -598,7 +593,6 @@ import { useZaloAccounts } from '@/composables/use-zalo-accounts';
 import { useUsers } from '@/composables/use-users';
 import NickPickerPopup, { type NickPickerAccount } from '@/components/zalo-accounts/NickPickerPopup.vue';
 import LeadNotifyConfigDrawer from '@ee/automation/components/LeadNotifyConfigDrawer.vue';
-import LeadNotifyTimeline from '@ee/automation/components/LeadNotifyTimeline.vue';
 import { api } from '@/api';
 import { useToast } from '@/composables/use-toast';
 import { useConfirm } from '@/composables/use-confirm';
@@ -634,11 +628,6 @@ function assignStatus(entry: CustomerListEntry): { state: string; label: string;
     return { state: 'failed', label: '⚠️ Hết pool', title: 'Chưa giao được — pool sale của tệp đang rỗng' };
   }
   return { state: 'none', label: '—', title: 'Chưa có hoạt động tự-giao (tệp chưa bật hoặc lead chưa xử lý)' };
-}
-// Timeline chấm → mở hồ sơ lead (giống click hàng).
-function onTimelineOpenEntry(entryId: string) {
-  detailPanelEntryId.value = entryId;
-  showDetailPanel.value = true;
 }
 const { accounts: zaloAccounts, fetchAccounts } = useZaloAccounts();
 const nickAccounts = computed(() => zaloAccounts.value as unknown as NickPickerAccount[]);

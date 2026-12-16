@@ -27,44 +27,12 @@ import { attachContactCollaboratorByUser } from '../contacts/contact-scope.js';
 import { getUserFullName } from './chat-helpers.js';
 // 2026-06-07 — Gửi Khối Marketing thẳng vào hội thoại (cột 4 tab Automation).
 import { zaloOps } from '../../shared/zalo-operations.js';
-import { sendNativeVideo } from '../../shared/video-processor.js';
-import { downloadMediaToTemp, extractZaloMsgId } from './chat-media-helpers.js';
 import { resolveBlockContent } from '../../shared/ee-registry/automation.js';
-import { renderTemplate, renderTemplateDetailed, shiftStylesForRender } from '../../shared/ee-registry/automation.js';
-// GĐ Block-media (2026-06-13): D4 vá tên file dùng chung; D3 bump usageCount khi gửi media qua Block.
-import { buildSendFileName } from '../media/media-routes.js';
-import { bumpUsage } from '../media/media-service.js';
+import { sendResolvedMessages } from './block-sender.js';
 import { getOwnerScope } from '../rbac/owner-scope.js';
 import { blockVisibilityWhere } from '../../shared/ee-registry/automation.js';
 
 type QueryParams = Record<string, string>;
-
-// 2026-06-13: media gửi từ Block thường chỉ có url+mediaAssetId, THIẾU tên/mime/size. Truy Kho
-// qua mediaAssetId lấy đủ → Zalo + CRM hiện đúng. Trả {} nếu không có id/không tìm thấy.
-// (CRM message-bubble.vue getFileInfo CẦN đủ name+href+size(number)+mime!=rỗng+!image → mới
-//  hiện file-card; thiếu mime rỗng → rơi về text '🔗 url'. Vậy mime/size phải có thật.)
-async function resolveMediaMeta(
-  mediaAssetId: string | undefined,
-  fallback: { filename?: string; mimeType?: string; sizeBytes?: number },
-): Promise<{ name: string; mime: string; size: number }> {
-  let name = (fallback.filename ?? '').trim();
-  let mime = (fallback.mimeType ?? '').trim();
-  let size = fallback.sizeBytes ?? 0;
-  if ((!name || !mime || !size) && mediaAssetId) {
-    try {
-      const a = await prisma.mediaAsset.findUnique({
-        where: { id: mediaAssetId },
-        select: { originalFilename: true, name: true, blobs: { where: { variantType: 'original' }, take: 1, select: { mimeType: true, sizeBytes: true } } },
-      });
-      if (a) {
-        if (!name) name = (a.originalFilename || a.name || '').trim();
-        if (!mime) mime = (a.blobs[0]?.mimeType || '').trim();
-        if (!size) size = a.blobs[0]?.sizeBytes ?? 0;
-      }
-    } catch { /* giữ fallback */ }
-  }
-  return { name, mime, size };
-}
 
 function mapReplyMsgType(contentType: string): string {
   if (contentType === 'text') return 'webchat';
@@ -1918,253 +1886,35 @@ export async function chatRoutes(app: FastifyInstance) {
       return reply.status(422).send({ error: 'TOO_MANY_COMPONENTS', detail: 'Khối tối đa 20 thành phần khi gửi từ chat' });
     }
 
-    const threadId = conversation.externalThreadId || '';
-    const threadType = conversation.threadType === 'group' ? 1 : 0;
-    const contactId = conversation.contactId;
-    const zaloAccountId = conversation.zaloAccountId;
     const userFullName = await getUserFullName(user.id);
-    const io = (app as any).io as Server;
-    // Bubble hiện như tin sale bình thường; attribution Khối trong metadata.detail/blockId.
-    const senderMeta = {
-      sender: { kind: 'user_crm' as const, name: userFullName, detail: `Khối: ${block.name}`, blockId: block.id },
+    const target = {
+      orgId: user.orgId,
+      conversationId: id,
+      zaloAccountId: conversation.zaloAccountId,
+      threadId: conversation.externalThreadId || '',
+      threadType: (conversation.threadType === 'group' ? 1 : 0) as 0 | 1,
+      contactId: conversation.contactId,
+      nickZaloUid: conversation.zaloAccount.zaloUid || '',
+      privacyMode: conversation.zaloAccount.privacyMode,
+      ownerUserId: conversation.zaloAccount.ownerUserId,
     };
-
-    // ── STUB QA: không chạm Zalo, log chuỗi resolved đã render ─────────────
-    if (process.env.AUTOMATION_STUB_MODE === 'true') {
-      const seq = resolved.map((m) => m.messageType).join(' → ');
-      logger.info(`[send-block STUB] would send ${resolved.length} tin (${seq}) từ nick=${zaloAccountId} → conv=${id} block="${block.name}"`);
-      return { ok: true, sentCount: resolved.length, totalMessages: resolved.length, partial: false, errors: [], stub: true };
-    }
-
-    // Render caption media (có thể chứa {name}) — helper nhỏ.
-    const renderCaption = (cap?: string) =>
-      cap && contactId ? renderTemplate(cap, contactId, zaloAccountId) : Promise.resolve(cap ?? '');
-
-    // 2026-06-13 (anh báo timeout): gửi Khối media mất >30s (nhiều tin + delay chống spam + tải
-    // media + video retry) → FE axios timeout 30s báo lỗi DÙ đã gửi xong. Anh chốt: GỬI NỀN — trả về
-    // NGAY {accepted}, vòng gửi chạy detached. Tin vẫn hiện live qua socket (emitChatMessage mỗi tin).
-    // Lỗi từng tin chỉ log (không có HTTP response để trả). Gate validation phía trên VẪN đồng bộ.
-    void (async () => {
-    let sentCount = 0;
-    const errors: Array<{ index: number; type: string; message: string }> = [];
-    let lastMessageRow: { id: string; content: string | null; contentType: string; sentAt: Date } | null = null;
-
-    for (let i = 0; i < resolved.length; i++) {
-      const m = resolved[i];
-      if (i > 0) await new Promise((r) => setTimeout(r, 800 + Math.floor(Math.random() * 1700))); // 0.8–2.5s
-
-      const cleanups: Array<() => Promise<void>> = [];
-      // 1 component → 1+ tin cần persist. Album = N ảnh gửi riêng từng cái (mỗi cái
-      // 1 zaloMsgId riêng → tránh đụng @@unique([conversationId, zaloMsgId])).
-      // content lưu THEO shape chat UI native render: image {href,thumb,size},
-      // file {href,name,size,mime}, video {href,thumb,...} (khớp chat-attachment-routes).
-      // album*: gom N ảnh album thành 1 cụm trong CRM (message-bubble gom theo albumKey).
-      const toPersist: Array<{ sdkResult: unknown; content: string; contentType: string; albumKey?: string; albumIndex?: number; albumTotal?: number }> = [];
-      try {
-        if (m.messageType === 'text') {
-          // D6 (2026-06-13): GIỮ format khi có biến — dịch offset style theo giá trị thật (an toàn).
-          const rawStyles = Array.isArray(m.payload.styles) ? m.payload.styles : [];
-          let rendered = m.payload.text;
-          let styles = rawStyles;
-          if (contactId) {
-            const det = await renderTemplateDetailed(m.payload.text, contactId, zaloAccountId);
-            rendered = det.rendered;
-            styles = rawStyles.length ? (shiftStylesForRender(m.payload.text, rawStyles, det.values) ?? []) : rawStyles;
-          }
-          const useStyles = styles.length > 0;
-          const sendPayload: Record<string, unknown> = { msg: rendered };
-          if (useStyles) sendPayload.styles = styles;
-          const sdkResult = await zaloOps.sendMessage(zaloAccountId, threadId, threadType, sendPayload, io);
-          toPersist.push({
-            sdkResult,
-            content: useStyles
-              ? JSON.stringify({ title: rendered, action: 'rtf', params: JSON.stringify({ styles }) })
-              : rendered,
-            contentType: useStyles ? 'rich' : 'text',
-          });
-        } else if (m.messageType === 'image') {
-          const caption = await renderCaption(m.payload.caption);
-          const dl = await downloadMediaToTemp({ url: m.payload.url }, 'image');
-          cleanups.push(dl.cleanup);
-          const sdkResult = await zaloOps.sendFile(zaloAccountId, threadId, threadType, [dl.path], io, caption);
-          toPersist.push({
-            sdkResult,
-            content: JSON.stringify({ href: m.payload.url, thumb: m.payload.url, size: 0 }),
-            contentType: 'image',
-          });
-        } else if (m.messageType === 'album') {
-          // D2 (2026-06-13): THỐNG NHẤT với automation — gửi GỘP 1 cụm album (sendImage nhiều path)
-          // thay vì từng ảnh lẻ, để khách thấy GIỐNG nhau dù gửi tay hay tự động. Cap 12 ảnh/lần.
-          const allItems = m.payload.items.slice(0, 12);
-          if (m.payload.items.length > 12) {
-            logger.warn(`[send-block] album ${m.payload.items.length} ảnh > 12 — chỉ gửi 12 ảnh đầu (giới hạn SDK).`);
-          }
-          const paths: string[] = [];
-          for (const it of allItems) {
-            const dl = await downloadMediaToTemp({ url: it.url }, 'image');
-            cleanups.push(dl.cleanup);
-            paths.push(dl.path);
-          }
-          const albumCaption = await renderCaption(allItems[0]?.caption);
-          const sdkResult = await zaloOps.sendImage(zaloAccountId, threadId, threadType, paths, io, albumCaption);
-          // Khách nhận 1 cụm album (gửi gộp). CRM render mỗi ảnh = 1 Message {href,thumb} NHƯNG gắn
-          // albumKey/albumIndex/albumTotal để message-bubble GOM lại thành 1 album (MessageThread:2302).
-          // sdkResult gắn ảnh đầu (lấy zaloMsgId), ảnh sau để trống id.
-          const albumKey = randomUUID();
-          allItems.forEach((it, k) => {
-            toPersist.push({
-              sdkResult: k === 0 ? sdkResult : {},
-              content: JSON.stringify({ href: it.url, thumb: it.url, size: 0 }),
-              contentType: 'image',
-              albumKey, albumIndex: k, albumTotal: allItems.length,
-            });
-          });
-        } else if (m.messageType === 'video') {
-          const caption = await renderCaption(m.payload.caption);
-          const dl = await downloadMediaToTemp({ url: m.payload.url }, 'video');
-          cleanups.push(dl.cleanup);
-          let sdkResult: unknown;
-          try {
-            sdkResult = await sendNativeVideo({ api: instance.api as any, threadId, threadType, videoPath: dl.path });
-          } catch (vErr) {
-            logger.warn('[send-block] native video lỗi, fallback sendFile:', vErr);
-            sdkResult = await zaloOps.sendFile(zaloAccountId, threadId, threadType, [dl.path], io, caption);
-          }
-          const thumb = m.payload.thumbnailUrl ?? m.payload.url;
-          toPersist.push({
-            sdkResult,
-            content: JSON.stringify({ href: m.payload.url, thumb, thumbUrl: thumb, thumbnail: thumb, size: 0 }),
-            contentType: 'video',
-          });
-        } else if (m.messageType === 'file') {
-          const caption = await renderCaption(m.payload.caption);
-          // 2026-06-13: block file thường chỉ có url+mediaAssetId → truy Kho lấy đủ tên+mime+size.
-          const meta = await resolveMediaMeta(m.payload.mediaAssetId, { filename: m.payload.filename, mimeType: m.payload.mimeType, sizeBytes: m.payload.sizeBytes });
-          // D4: suy tên+đuôi đúng (buildSendFileName) — tránh khách nhận file .bin.
-          const sendName = buildSendFileName(
-            { name: meta.name, originalFilename: meta.name || null },
-            { mimeType: meta.mime, publicUrl: m.payload.url },
-          );
-          const dl = await downloadMediaToTemp({ url: m.payload.url, filename: sendName }, 'file');
-          cleanups.push(dl.cleanup);
-          const sdkResult = await zaloOps.sendFile(zaloAccountId, threadId, threadType, [dl.path], io, caption);
-          toPersist.push({
-            sdkResult,
-            // name+mime+size đủ → CRM message-bubble getFileInfo hiện file-card (không rơi về '🔗 url').
-            // mime trống → ép octet-stream (vẫn !=rỗng + !image → getFileInfo nhận).
-            content: JSON.stringify({ href: m.payload.url, name: sendName, size: meta.size || 0, mime: meta.mime || 'application/octet-stream' }),
-            contentType: 'file',
-          });
-        } else {
-          continue; // friend_request / update_status không áp dụng cho send_message block
-        }
-
-        for (const p of toPersist) {
-          const zaloMsgId = extractZaloMsgId(p.sdkResult);
-          const created = await prisma.message.create({
-            data: {
-              id: randomUUID(),
-              conversationId: id,
-              zaloMsgId: zaloMsgId || null,
-              zaloMsgIdNum: zaloMsgId && /^\d+$/.test(zaloMsgId) ? BigInt(zaloMsgId) : null,
-              senderType: 'self',
-              senderUid: conversation.zaloAccount.zaloUid || '',
-              senderName: 'Staff',
-              content: p.content,
-              contentType: p.contentType,
-              sentAt: new Date(),
-              repliedByUserId: user.id,
-              sentVia: 'user',
-              metadata: senderMeta,
-              // album: gom N ảnh thành 1 cụm trong CRM (message-bubble gom theo albumKey).
-              ...(p.albumKey ? { albumKey: p.albumKey, albumIndex: p.albumIndex, albumTotal: p.albumTotal } : {}),
-            },
-            select: { id: true, content: true, contentType: true, sentAt: true, zaloMsgId: true, zaloMsgIdNum: true, senderType: true, senderUid: true, senderName: true, conversationId: true, repliedByUserId: true, sentVia: true, metadata: true, albumKey: true, albumIndex: true, albumTotal: true },
-          });
-          lastMessageRow = { id: created.id, content: created.content, contentType: created.contentType, sentAt: created.sentAt };
-          sentCount++;
-
-          const safeMessage = { ...created, zaloMsgIdNum: created.zaloMsgIdNum?.toString() ?? null };
-          // PRIVACY 2026-06-11: redact + scope org (emit-chat).
-          await emitChatMessage({
-            io,
-            orgId: user.orgId,
-            accountId: zaloAccountId,
-            conversationId: id,
-            message: safeMessage,
-            privacyMode: conversation.zaloAccount.privacyMode,
-            ownerUserId: conversation.zaloAccount.ownerUserId,
-          });
-        }
-        // D3 (2026-06-13): gửi media qua Khối (gửi tay) → bump usageCount để đo ảnh/file hiệu quả.
-        // Fire-and-forget, không chặn. album: bump từng item; image/video/file: 1 id.
-        {
-          const p = m.payload as Record<string, unknown>;
-          const ids: string[] = m.messageType === 'album'
-            ? ((p.items as Array<{ mediaAssetId?: string }>) ?? []).map((it) => it.mediaAssetId).filter((x): x is string => !!x)
-            : (m.messageType === 'image' || m.messageType === 'video' || m.messageType === 'file') && p.mediaAssetId
-              ? [p.mediaAssetId as string]
-              : [];
-          for (const aid of ids) bumpUsage(aid).catch(() => {});
-        }
-      } catch (err: any) {
-        const code = err?.code as string | undefined;
-        const msg = err?.message ?? String(err);
-        errors.push({ index: i, type: m.messageType, message: msg });
-        // GỬI NỀN: không còn HTTP response để trả lỗi → chỉ LOG + dừng (tin đã stream live qua socket;
-        // FE đã nhận {accepted} từ trước). Lỗi tin đầu = không gửi được gì, sale gửi lại được.
-        logger.warn(`[send-block] tin ${i + 1}/${resolved.length} (${m.messageType}) lỗi [${code ?? '?'}]: ${msg} — dừng (đã gửi ${sentCount} tin)`);
-        break;
-      } finally {
-        for (const c of cleanups) await c().catch(() => {});
-      }
-    }
-
-    if (sentCount === 0) {
-      logger.warn(`[send-block] KHÔNG gửi được tin nào (conv=${id} block="${block.name}") errors=${JSON.stringify(errors)}`);
-      return; // thoát IIFE nền — FE đã nhận {accepted}, lỗi này chỉ log.
-    }
-
-    // Cập nhật aggregate (theo tin cuối) + bump usage Khối.
-    if (lastMessageRow) {
-      try {
-        await prisma.conversation.update({
-          where: { id },
-          data: { lastMessageAt: lastMessageRow.sentAt, isReplied: true, unreadCount: 0 },
+    // GỬI NỀN: trả về NGAY (gửi Khối media có thể >30s) — tin hiện live qua socket.
+    void sendResolvedMessages(target, resolved, {
+      sender: { kind: 'user_crm', name: userFullName, detail: `Khối: ${block.name}`, blockId: block.id },
+      sentVia: 'user',
+      userId: user.id,
+      io: (app as any).io as Server,
+    })
+      .then((r) => {
+        if (r.sentCount === 0) return;
+        // usageCount = tổng; manualSendCount = riêng gửi tay (không tính automation).
+        return prisma.block.update({
+          where: { id: block.id },
+          data: { lastUsedAt: new Date(), usageCount: { increment: 1 }, manualSendCount: { increment: 1 }, lastManualSentAt: new Date() },
         });
-      } catch (err) {
-        logger.warn(`[send-block] conversation aggregate update failed (conv=${id}):`, err);
-      }
-      const aggInput = {
-        conversationId: id,
-        message: {
-          id: lastMessageRow.id,
-          content: lastMessageRow.content,
-          contentType: lastMessageRow.contentType,
-          sentAt: lastMessageRow.sentAt,
-          senderType: 'self' as const,
-        },
-        outboundUserId: user.id,
-      };
-      void applyContactAggregateFromMessage(aggInput);
-      void applyFriendAggregate(aggInput);
-    }
-    // Bump cả usageCount (tổng) + manualSendCount (RIÊNG gửi tay, không tính automation).
-    void prisma.block.update({
-      where: { id: block.id },
-      data: {
-        lastUsedAt: new Date(),
-        usageCount: { increment: 1 },
-        manualSendCount: { increment: 1 },
-        lastManualSentAt: new Date(),
-      },
-    }).catch((err) => logger.warn(`[send-block] bump usage failed: ${err}`));
+      })
+      .catch((err) => logger.error(`[send-block] vòng gửi nền lỗi: ${err?.message ?? err}`));
 
-    logger.info(`[send-block] sent ${sentCount}/${resolved.length} tin từ nick=${zaloAccountId} → conv=${id} block="${block.name}"`);
-    })().catch((err) => logger.error(`[send-block] vòng gửi nền lỗi: ${err?.message ?? err}`));
-
-    // GỬI NỀN: trả về NGAY (không chờ vòng gửi) → FE báo "đang gửi", tin hiện live qua socket,
-    // KHÔNG bao giờ timeout. totalMessages để FE hiển thị tiến độ mong đợi.
     return { ok: true, accepted: true, totalMessages: resolved.length };
   });
 

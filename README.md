@@ -23,6 +23,17 @@ Hệ thống quản lý tập trung nhiều tài khoản Zalo cá nhân trên 1 
 
 ## Tính năng
 
+### Mới trong v3.5 — Automation · Marketing · Lead Pool · Facebook Lead Ads
+- **Khối nội dung** — thư viện kịch bản tin (chữ có biến thể ngẫu nhiên, ảnh, album, video, tệp), biến `{gender} {name} {sale} {phone}…` giữ nguyên định dạng; dùng chung cho chat, chuỗi và chiến dịch
+- **Chuỗi chăm sóc + Trigger** — kịch bản nhiều bước (delay ± ngẫu nhiên, khung giờ gửi). Khách tự vào chuỗi khi: nhắn lần đầu, nhắn đúng từ khoá, kết bạn, vào Tệp khách hàng… Khách trả lời → dừng / tạm dừng / gửi tiếp theo luật. Trang **Phiên chăm sóc** cho sale theo dõi, tạm dừng, đóng tay
+- **Chiến dịch gửi hàng loạt** — chọn Tệp / trạng thái / tag / nick, xem trước số người nhận, chạy ngay · hẹn giờ · lặp hằng ngày/tuần; tạm dừng / tiếp tục / huỷ, tiến độ theo từng nick
+- **Worker riêng cho từng nick** — mỗi nick tự gửi tuần tự theo nhịp nghỉ ngẫu nhiên, trần tin/giờ và trần SDK/ngày; nick offline tự chờ. Postgres là nguồn sự thật (claim `SKIP LOCKED`, không mất việc khi restart)
+- **Lead Pool** — nút "Nhận khách" trong chat: lead mới từ tệp hoặc khách cũ bị quên; giới hạn lượt/ngày, giãn cách, bắt buộc ghi chú, tự trả lead quá hạn, quản lý cấp thêm lượt, nhật ký chia
+- **Facebook Lead Ads** — kết nối Page, gán Form → Tệp khách hàng, nhận lead realtime qua webhook (xác thực chữ ký) + kéo định kỳ dự phòng/kéo lead cũ; gộp theo SĐT, chia sale xoay vòng theo trọng số, báo sale qua Zalo, tự tìm Zalo
+- **Báo cáo Automation & Chăm sóc** + nhật ký sự kiện automation
+
+> Nâng cấp: chạy `npx prisma migrate deploy` (thêm migration `20261216000000_zm_runtime`, chỉ cộng thêm cột/bảng). Facebook: điền App ID/Secret ở **Cài đặt → Kênh & Tự động → Facebook Lead Ads**, đặt `FB_TOKEN_ENC_KEY` (64 hex) trong `.env`.
+
 ### Mới trong v3.4
 - **Giao diện mới** — Redesign toàn diện UI: layout, theme sáng/tối, responsive desktop/mobile
 - **Giao diện Dashboard mới** — Trang điều hành thiết kế lại, biểu đồ + KPI trực quan hơn

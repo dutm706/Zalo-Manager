@@ -41,10 +41,8 @@
             <v-list-item to="/reports/tong-quan"  title="Tổng quan điều hành"   prepend-icon="mdi-view-dashboard-outline" />
             <v-list-item to="/reports/nick"        title="Vận hành Nick Zalo"    prepend-icon="mdi-cellphone-link" />
             <v-list-item to="/reports/sale"        title="Hiệu suất Sale & Team" prepend-icon="mdi-account-tie-outline" />
-            <!-- EE-only: Pipeline (Lead Pool) + Automation report là tính năng Extension.
-                 Ẩn ở Community (route /reports/automation do EE inject → CE không có). -->
-            <v-list-item v-if="isExtension" to="/reports/pipeline"    title="Pipeline & Lead Pool"  prepend-icon="mdi-filter-variant" />
-            <v-list-item v-if="isExtension" to="/reports/automation"  title="Automation & Chăm sóc" prepend-icon="mdi-cog-sync-outline" />
+            <v-list-item to="/reports/pipeline"    title="Pipeline & Lead Pool"  prepend-icon="mdi-filter-variant" />
+            <v-list-item to="/reports/automation"  title="Automation & Chăm sóc" prepend-icon="mdi-cog-sync-outline" />
             <v-list-item to="/reports/engagement"  title="Engagement KH"         prepend-icon="mdi-fire" />
             <v-list-item to="/reports/audit"       title="Audit & Sức khỏe HT"   prepend-icon="mdi-shield-check-outline" />
             <v-divider />
@@ -71,7 +69,6 @@
             <v-list-item v-if="authStore.canAccess('zalo_account')" to="/settings/channels/zalo" title="Tài khoản Zalo" prepend-icon="mdi-cellphone-link" />
             <v-list-item v-if="authStore.canAccess('settings')" to="/settings/crm/tags-v2" title="Nhãn KH" prepend-icon="mdi-tag-multiple-outline" />
             <v-list-item v-if="authStore.canAccess('settings')" to="/settings/org/system-notifications" title="Thông báo hệ thống" prepend-icon="mdi-bell-cog-outline" />
-            <!-- Open-core: extension top-nav shortcuts (empty in Community edition). -->
             <template v-for="sc in eeTopNavShortcuts" :key="sc.to">
               <v-list-item v-if="authStore.canAccess(sc.resource)" :to="sc.to" :title="sc.title" :prepend-icon="sc.icon" />
             </template>
@@ -150,14 +147,12 @@ import { ref, computed, onMounted, nextTick } from 'vue';
 import { useTheme } from 'vuetify';
 import { useRoute, RouterLink } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
-import { isExtension } from '@ee/edition';
 import { useRouter } from 'vue-router';
 import NotificationBell from '@/components/NotificationBell.vue';
 import GlobalSearch from '@/components/GlobalSearch.vue';
 import ToastContainer from '@/components/ui/ToastContainer.vue';
 import Avatar from '@/components/ui/Avatar.vue';
 import { fetchPublicBranding } from '@/api/public-branding';
-// Open-core: extension top-nav shortcuts (empty in Community edition via @ee stub).
 import { eeTopNavShortcuts } from '@ee/nav';
 // 2026-06-04: gỡ MiniOnboardingIndicator (Anh chốt code lại setup 4 bước sau)
 // LeadFloatingButton moved to ConversationFilterSidebar 2026-06-01
@@ -301,6 +296,7 @@ const MARKETING_FUNCTIONS: Array<{ path: string; resource: string }> = [
   { path: '/marketing/blocks',       resource: 'block' },
   { path: '/marketing/broadcasts',   resource: 'broadcast' },
   { path: '/marketing/lists',        resource: 'customer_list' },
+  { path: '/marketing/group-scan',   resource: 'friend' },
 ];
 const marketingEntry = computed(() =>
   MARKETING_FUNCTIONS.find((f) => authStore.canAccess(f.resource))?.path ?? null,
@@ -309,24 +305,8 @@ const marketingEntry = computed(() =>
 // RBAC 2026-06-08 — chỉ hiện tab user có quyền (Dashboard + Lịch hẹn luôn hiện).
 const visiblePrimaryTabs = computed(() => {
   const tabs = primaryTabs.filter((t) => !t.resource || authStore.canAccess(t.resource));
-  // Tab Marketing — edition-aware (open-core):
-  //  - EE: menu Marketing đầy đủ (triggers/sequences/…); hiện khi có quyền ≥1 chức năng.
-  //  - Community: menu Marketing RIÊNG, chỉ Quét nhóm + Tệp khách hàng (route /marketing
-  //    chỉ đăng ký khi !isExtension — xem router). KHÔNG dùng marketingEntry (resource EE).
-  if (isExtension && marketingEntry.value) {
-    tabs.push({
-      path: marketingEntry.value,
-      label: 'Marketing',
-      icon: 'mdi-bullhorn-outline',
-      matchPrefix: '/marketing',
-    });
-  } else if (!isExtension) {
-    tabs.push({
-      path: '/marketing/group-scan',
-      label: 'Marketing',
-      icon: 'mdi-bullhorn-outline',
-      matchPrefix: '/marketing',
-    });
+  if (marketingEntry.value) {
+    tabs.push({ path: marketingEntry.value, label: 'Marketing', icon: 'mdi-bullhorn-outline', matchPrefix: '/marketing' });
   }
   return tabs;
 });
