@@ -213,7 +213,7 @@ describe('POST /api/v1/conversations/:id/forward', () => {
       senderUid: 'customer-1',
       senderType: 'contact',
       repliedByUserId: null,
-      content: JSON.stringify({ href: 'http://localhost:9000/zalocrm-attachments/2026-05-25/image.jpg', thumb: 'http://localhost:9000/zalocrm-attachments/2026-05-25/image.jpg' }),
+      content: JSON.stringify({ href: 'http://localhost:9000/zalo-manager-attachments/2026-05-25/image.jpg', thumb: 'http://localhost:9000/zalo-manager-attachments/2026-05-25/image.jpg' }),
       contentType: 'image',
       sentAt: new Date('2026-05-25T00:00:00.000Z'),
     });

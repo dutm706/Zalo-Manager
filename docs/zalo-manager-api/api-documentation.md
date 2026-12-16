@@ -1,8 +1,8 @@
-# Zalo CRM - API Documentation
+# Zalo Manager - API Documentation
 
 **Version:** 1.0.0  
 **Last Updated:** 2026-06-15  
-**Base URL:** `http://localhost:3000` (development) | `https://api.zalocrm.com` (production)
+**Base URL:** `http://localhost:3000` (development) | `https://api.zalo-manager.com` (production)
 
 ---
 
@@ -568,7 +568,7 @@ Upload file/image/video for sending.
   "filename": "document.pdf",
   "size": 1024000,
   "contentType": "application/pdf",
-  "url": "https://api.zalocrm.com/attachments/attach-001",
+  "url": "https://api.zalo-manager.com/attachments/attach-001",
   "uploadedAt": "2026-06-05T17:35:00Z"
 }
 ```
@@ -1276,7 +1276,7 @@ Generate custom analytics report.
   "name": "Q2 Sales Report",
   "status": "generating",
   "createdAt": "2026-06-05T17:35:00Z",
-  "downloadUrl": "https://api.zalocrm.com/reports/report-001"
+  "downloadUrl": "https://api.zalo-manager.com/reports/report-001"
 }
 ```
 
@@ -1975,7 +1975,7 @@ List configured webhooks.
 [
   {
     "id": "webhook-001",
-    "url": "https://your-app.com/webhooks/zalocrm",
+    "url": "https://your-app.com/webhooks/zalomanager",
     "events": ["contact.created", "message.received"],
     "active": true,
     "createdAt": "2026-05-01T10:00:00Z"
@@ -2038,7 +2038,7 @@ Get API version and status.
 ```json
 {
   "version": "1.0.0",
-  "name": "Zalo CRM",
+  "name": "Zalo Manager",
   "status": "operational"
 }
 ```
@@ -2188,7 +2188,7 @@ Send a message through a **connected Zalo account** of the organization.
 {
   "zaloAccountId": "zalo-acc-123",
   "threadId": "zalo-uid-or-group-id",
-  "content": "Hello from ZCRM!",
+  "content": "Hello from Zalo Manager!",
   "threadType": "user"
 }
 ```
@@ -2713,9 +2713,9 @@ socket.on('chat:typing', (data) => {
 
 ## Useful Links
 
-- **GitHub Repository:** https://github.com/locphamnguyen/zalo-crm
-- **Issue Tracker:** https://github.com/locphamnguyen/zalo-crm/issues
-- **Discussions:** https://github.com/locphamnguyen/zalo-crm/discussions
+- **GitHub Repository:** https://github.com/locphamnguyen/zalo-manager
+- **Issue Tracker:** https://github.com/locphamnguyen/zalo-manager/issues
+- **Discussions:** https://github.com/locphamnguyen/zalo-manager/discussions
 
 ---
 

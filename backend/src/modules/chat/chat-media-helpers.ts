@@ -118,7 +118,7 @@ export async function downloadMediaToTemp(
       const buffer = Buffer.from(await response.arrayBuffer());
       if (buffer.length === 0) throw new Error('empty response');
 
-      const dir = await mkdtemp(path.join(tmpdir(), 'zalocrm-forward-'));
+      const dir = await mkdtemp(path.join(tmpdir(), 'zalo-manager-forward-'));
       const filePath = path.join(dir, filenameFromUrl(url, contentType, media.filename));
       await writeFile(filePath, buffer);
       return { path: filePath, cleanup: () => rm(dir, { recursive: true, force: true }) };

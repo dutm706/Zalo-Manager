@@ -44,8 +44,8 @@ export const config = {
   nodeEnv: envValue('NODE_ENV') || 'development',
   jwtSecret: requireSecret('JWT_SECRET', DEV_JWT_FALLBACK, envValue('JWT_SECRET')),
   encryptionKey: requireSecret('ENCRYPTION_KEY', DEV_ENC_FALLBACK, envValue('ENCRYPTION_KEY')),
-  databaseUrl: envValue('DATABASE_URL') || 'postgresql://crmuser:password@localhost:5432/zalocrm',
-  uploadDir: envValue('UPLOAD_DIR') || '/var/lib/zalo-crm/files',
+  databaseUrl: envValue('DATABASE_URL') || 'postgresql://zmuser:password@localhost:5432/zalomanager',
+  uploadDir: envValue('UPLOAD_DIR') || '/var/lib/zalo-manager/files',
   appUrl: envValue('APP_URL') || 'http://localhost:3000',
 
   /* --- Storage driver selection (2026-06-20) ---
@@ -69,7 +69,7 @@ export const config = {
    *     s3PublicUrl= domain công khai trỏ THẲNG vào bucket (KHÔNG kèm tên bucket). */
   s3Endpoint: envValue('S3_ENDPOINT') || 'http://localhost:9000',
   s3PublicUrl: (envValue('S3_PUBLIC_URL') || 'http://localhost:9000').replace(/\/+$/, ''),
-  s3Bucket: envValue('S3_BUCKET') || 'zalocrm-attachments',
+  s3Bucket: envValue('S3_BUCKET') || 'zalo-manager-attachments',
   s3AccessKey: envValue('S3_ACCESS_KEY') || 'minioadmin',
   s3SecretKey: envValue('S3_SECRET_KEY') || 'minioadmin',
   s3Region: envValue('S3_REGION') || 'us-east-1',

@@ -136,7 +136,7 @@ export async function chatAttachmentRoutes(app: FastifyInstance) {
       const io = (app as any).io as Server;
 
       // Write each file to tmp + upload to MinIO in parallel
-      const tmpRoot = path.join(tmpdir(), 'zalocrm-upload', randomUUID());
+      const tmpRoot = path.join(tmpdir(), 'zalo-manager-upload', randomUUID());
       await mkdir(tmpRoot, { recursive: true });
       const tmpPaths: string[] = [];
       const mirrors: UploadResult[] = [];

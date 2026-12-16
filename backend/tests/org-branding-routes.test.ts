@@ -195,16 +195,16 @@ describe('PUT /api/v1/organization (branding)', () => {
   it('validation — logoUrl http://localhost (kho media nội bộ) → OK', async () => {
     prismaMock.organization.update.mockResolvedValue({
       id: 'org-1', name: 'HS', timezone: '+07:00',
-      logoUrl: 'http://localhost:9100/zalocrm-attachments/media/x.webp',
+      logoUrl: 'http://localhost:9100/zalo-manager-attachments/media/x.webp',
       slogan: null, copyright: null, emailDomain: null,
     });
     const res = await buildApp().inject({
       method: 'PUT', url: PUT,
-      payload: { logoUrl: 'http://localhost:9100/zalocrm-attachments/media/x.webp' },
+      payload: { logoUrl: 'http://localhost:9100/zalo-manager-attachments/media/x.webp' },
     });
     expect(res.statusCode).toBe(200);
     expect(prismaMock.organization.update.mock.calls[0][0].data.logoUrl)
-      .toBe('http://localhost:9100/zalocrm-attachments/media/x.webp');
+      .toBe('http://localhost:9100/zalo-manager-attachments/media/x.webp');
   });
 
   it('chuỗi rỗng → xóa (null)', async () => {

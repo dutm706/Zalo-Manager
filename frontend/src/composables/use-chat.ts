@@ -234,17 +234,17 @@ const messagesCache = new Map<string, Message[]>();
 const conversationsCache = new Map<string, { data: Conversation[]; fetchedAt: number }>();
 const CONV_CACHE_MAX_ENTRIES = 16;  // ~4 tabs × ~4 filter variants
 
-// Debug hook (DEV only) — expose cache state via window.__zaloCRMConvCache để
+// Debug hook (DEV only) — expose cache state via window.__zaloManagerConvCache để
 // diagnose cache miss khi tab switch vẫn cảm giác lag. Inspect:
-//   window.__zaloCRMConvCache.size, .keys(), .get(key)
-//   window.__zaloCRMConvCacheLog (last 20 hit/miss events with key)
+//   window.__zaloManagerConvCache.size, .keys(), .get(key)
+//   window.__zaloManagerConvCacheLog (last 20 hit/miss events with key)
 if (typeof window !== 'undefined') {
-  (window as unknown as { __zaloCRMConvCache: typeof conversationsCache }).__zaloCRMConvCache = conversationsCache;
-  (window as unknown as { __zaloCRMConvCacheLog: Array<{ t: number; event: string; key: string }> }).__zaloCRMConvCacheLog = [];
+  (window as unknown as { __zaloManagerConvCache: typeof conversationsCache }).__zaloManagerConvCache = conversationsCache;
+  (window as unknown as { __zaloManagerConvCacheLog: Array<{ t: number; event: string; key: string }> }).__zaloManagerConvCacheLog = [];
 }
 function logCacheEvent(event: 'hit' | 'miss' | 'set', key: string) {
   if (typeof window === 'undefined') return;
-  const log = (window as unknown as { __zaloCRMConvCacheLog: Array<{ t: number; event: string; key: string }> }).__zaloCRMConvCacheLog;
+  const log = (window as unknown as { __zaloManagerConvCacheLog: Array<{ t: number; event: string; key: string }> }).__zaloManagerConvCacheLog;
   log.push({ t: Date.now(), event, key });
   if (log.length > 20) log.shift();
 }

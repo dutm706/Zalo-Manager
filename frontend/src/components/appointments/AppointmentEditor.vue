@@ -4,8 +4,8 @@
   AppointmentEditor.vue — 1 modal duy nhất cho create + edit "Nhắc hẹn".
 
   Replace AppointmentQuickCreate.vue cũ (sẽ delete sau khi shipping).
-  Memory reference: reference_zalocrm_nhac_hen_terminology.md
-  Design mockup:    ~/.gstack/projects/zalocrm/designs/nhac-hen-editor-20260521/
+  Memory reference: reference_zalomanager_nhac_hen_terminology.md
+  Design mockup:    ~/.gstack/projects/zalomanager/designs/nhac-hen-editor-20260521/
 
   9 sections theo mockup:
     1. Header

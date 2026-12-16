@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Nguyễn Tiến Lộc
-// ZaloCRM is free software under the GNU Affero General Public License v3.0 (see LICENSE).
+// Zalo Manager is free software under the GNU Affero General Public License v3.0 (see LICENSE).
 // Commercial (dual) licensing available: locnt@locnguyendata.com
 /**
  * Main application entry point.
@@ -319,7 +319,7 @@ async function bootstrap() {
 
   // API version banner
   app.get('/api/v1/status', async () => {
-    return { version: '1.0.0', name: 'Zalo CRM' };
+    return { version: '1.0.0', name: 'Zalo Manager' };
   });
 
   // SPA fallback — serve index.html for non-API routes in production
@@ -345,7 +345,7 @@ async function bootstrap() {
 
   try {
     await app.listen({ port: config.port, host: config.host });
-    logger.info(`Zalo CRM running on http://${config.host}:${config.port}`);
+    logger.info(`Zalo Manager running on http://${config.host}:${config.port}`);
     logger.info(`Environment: ${config.nodeEnv}`);
     startAppointmentReminder(io);
     startZaloHealthCheck();

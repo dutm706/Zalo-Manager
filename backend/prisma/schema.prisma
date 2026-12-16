@@ -369,7 +369,7 @@ model ZaloAccount {
   disconnectReason  String?   @map("disconnect_reason")
   // Phase Riêng Tư 2026-05-22: sale gắn nick là 'main' → blur content cho user khác,
   // chỉ owner unlock PIN xem được. Default 'sub' (org public). Xem design doc:
-  // ~/.gstack/projects/zalocrm/thanh-private-mode-design-20260521.md
+  // ~/.gstack/projects/zalomanager/thanh-private-mode-design-20260521.md
   privacyMode     String    @default("sub") @map("privacy_mode")
   // 2026-06-09 (Anh chốt): xóa MỀM — sale/admin xóa nick khỏi danh sách nhưng GIỮ
   // dữ liệu (hội thoại/tin/bạn bè) trong DB. archivedAt != null = đã ẩn khỏi danh sách.
@@ -400,7 +400,7 @@ model ZaloAccount {
   //   300 msg/day/nick, 30-50 friend-add/day/nick)
   dailyFriendAddCap       Int       @default(30) @map("daily_friend_add_cap")
   dailyMessageCap         Int       @default(300) @map("daily_message_cap")
-  // Per-nick throttle gate cross-campaign (memory: project_zalocrm_per_nick_throttle_gate)
+  // Per-nick throttle gate cross-campaign (memory: project_zalomanager_per_nick_throttle_gate)
   lastFriendReqSentAt     DateTime? @map("last_friend_req_sent_at")
   lastMessageSentAt       DateTime? @map("last_message_sent_at")
   // Phase Friend Invite 2026-05-28 — stranger message cap riêng (anh chốt 300/ngày default)
@@ -408,7 +408,7 @@ model ZaloAccount {
   lastStrangerMessageAt   DateTime? @map("last_stranger_message_at")
 
   // Phase ZaloAccounts redesign 2026-05-22: status log để tính uptime thật.
-  // Xem design doc: ~/.gstack/projects/zalocrm/EVO-THANH-private-hs-design-20260522-184345.md
+  // Xem design doc: ~/.gstack/projects/zalomanager/EVO-THANH-private-hs-design-20260522-184345.md
   statusLogs                       ZaloAccountStatusLog[]
   // Phase metrics layer 2026-05-22 — phone search log per nick
   phoneSearchEvents                PhoneSearchEvent[]
@@ -2632,7 +2632,7 @@ model AutomationTrigger {
 }
 
 // Broadcast — one-shot mass send. 1 broadcast = 1 block + 1 segment + schedule.
-// `pacing` áp dụng rate limit per nick (memory: project_zalocrm_rate_limits):
+// `pacing` áp dụng rate limit per nick (memory: project_zalomanager_rate_limits):
 //   { distributeAcrossNicks: true,
 //     maxPerNickPerHour: 50,           ← dưới cap 300 msg/day/nick
 //     allowedHourRange: [6, 22],
@@ -3213,7 +3213,7 @@ model CareSessionEvent {
 // RBAC PHASE PHÂN QUYỀN — 2026-05-21
 // Department tree (org structure) + PermissionGroup tree (what actions)
 // Reference: GetflyCRM model. Decisions locked ở
-// ~/.gstack/projects/zalocrm/thanh-rbac-m2-design-20260521.md
+// ~/.gstack/projects/zalomanager/thanh-rbac-m2-design-20260521.md
 // ════════════════════════════════════════════════════════════════════════
 
 model Department {
@@ -3283,7 +3283,7 @@ model PermissionGroup {
 // ════════════════════════════════════════════════════════════════════════
 // PHASE RIÊNG TƯ — 2026-05-22
 // PIN-gated visual privacy cho main nicks của user.
-// Reference: ~/.gstack/projects/zalocrm/thanh-private-mode-design-20260521.md
+// Reference: ~/.gstack/projects/zalomanager/thanh-private-mode-design-20260521.md
 // ════════════════════════════════════════════════════════════════════════
 
 model UserPrivacySession {
@@ -3476,7 +3476,7 @@ model LeadPoolDistribution {
 // Phase Multi-Source Lead Ads 2026-05-27
 // Adapter Pattern — ingest leads từ FB / TikTok / Google / Zalo Ads vào
 // CustomerList theo #KEY trong campaign name.
-// Design doc: ~/.gstack/projects/zalocrm/EVO-THANH-private-hs-design-fb-leadads-routing-20260524-213635.md
+// Design doc: ~/.gstack/projects/zalomanager/EVO-THANH-private-hs-design-fb-leadads-routing-20260524-213635.md
 // =============================================================================
 
 // Page Facebook đã connect → orgId mapping (multi-tenant isolation).

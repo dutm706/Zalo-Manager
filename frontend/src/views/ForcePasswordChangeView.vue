@@ -14,7 +14,7 @@
         <span class="fpc-bbox"><img :src="brandLogo" :alt="brandName" @error="onLogoError" /></span>
         <span class="fpc-bwm">
           <span class="fpc-b1">{{ brandName }}</span>
-          <span class="fpc-b2">CRM</span>
+          <span v-if="brandName !== 'Zalo Manager'" class="fpc-b2">Zalo Manager</span>
         </span>
       </div>
 
@@ -27,7 +27,7 @@
       <h1 class="fpc-title">Đổi mật khẩu lần đầu</h1>
       <p class="fpc-sub">
         Admin đã giao bạn mật khẩu mặc định. Vì lý do bảo mật, bạn cần đổi sang
-        mật khẩu riêng trước khi sử dụng CRM.
+        mật khẩu riêng trước khi sử dụng Zalo Manager.
       </p>
 
       <form @submit.prevent="handleSubmit" class="fpc-form">
@@ -136,9 +136,9 @@ const router = useRouter();
 const auth = useAuthStore();
 
 // Branding lockup — đồng bộ logo + tên tổ chức với trang /login.
-const DEFAULT_LOGO = '/brand/hs-monogram.png';
+const DEFAULT_LOGO = '/brand/zalo-manager-mark-white.png';
 const brandLogo = ref(DEFAULT_LOGO);
-const brandName = ref('HS Holding');
+const brandName = ref('Zalo Manager');
 function onLogoError() {
   if (brandLogo.value !== DEFAULT_LOGO) brandLogo.value = DEFAULT_LOGO;
 }
@@ -147,7 +147,7 @@ onMounted(() => {
     .then((b) => {
       if (!b) return;
       brandLogo.value = b.logoUrl || DEFAULT_LOGO;
-      brandName.value = b.name || 'HS Holding';
+      brandName.value = b.name || 'Zalo Manager';
     })
     .catch(() => {});
 });

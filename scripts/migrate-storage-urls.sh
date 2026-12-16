@@ -10,18 +10,18 @@
 # Mặc định DRY-RUN (chỉ đếm). Thêm CONFIRM=1 để áp thật.
 #
 # Ví dụ (gộp mọi host về domain R2 mới):
-#   BUCKET=zalocrm-attachments NEW_BASE="https://fileee2.locnguyendata.com" \
+#   BUCKET=zalo-manager-attachments NEW_BASE="https://files.example.com" \
 #   ./scripts/migrate-storage-urls.sh                 # dry-run
 #   ... CONFIRM=1 ./scripts/migrate-storage-urls.sh   # áp thật
 # =============================================================================
 set -euo pipefail
 
-BUCKET="${BUCKET:-zalocrm-attachments}"                       # tên bucket cũ trong path URL
+BUCKET="${BUCKET:-zalo-manager-attachments}"                       # tên bucket cũ trong path URL
 NEW_BASE="${NEW_BASE:?Đặt NEW_BASE (domain mới, KHÔNG dấu / ở cuối)}"
 NEW_BASE="${NEW_BASE%/}"                                      # bỏ / thừa cuối nếu có
 
-DB_USER="${DB_USER:-crmuser}"
-DB_NAME="${DB_NAME:-zalocrm}"
+DB_USER="${DB_USER:-zmuser}"
+DB_NAME="${DB_NAME:-zalomanager}"
 PSQL="${PSQL:-docker compose exec -T db psql -v ON_ERROR_STOP=1 -U $DB_USER -d $DB_NAME}"
 run_sql() { echo "$1" | $PSQL; }
 

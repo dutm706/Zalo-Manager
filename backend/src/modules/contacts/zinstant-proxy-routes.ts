@@ -123,7 +123,7 @@ export async function zinstantProxyRoutes(app: FastifyInstance): Promise<void> {
 
     try {
       const res = await fetch(parsed.toString(), {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ZaloCRM/1.0)' },
+        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ZaloManager/1.0)' },
         signal: AbortSignal.timeout(8000),
       });
       if (!res.ok) return reply.status(res.status).send({ error: 'upstream error' });
@@ -408,7 +408,7 @@ export async function zinstantProxyRoutes(app: FastifyInstance): Promise<void> {
   // ── Fix 2026-06-03 (Anh báo: nhóm chat "máy chủ đang lỗi", click user không load) ──
   // Route đọc request.user!.id NHƯNG thiếu preHandler authMiddleware → request.user=null
   // → TypeError 500 silent → FE toast "Máy chủ lỗi". Pattern bẫy đã ghi memory
-  // reference_zalocrm_auth_missing_trap.md.
+  // reference_zalomanager_auth_missing_trap.md.
   app.post('/api/v1/zalo-user-info/batch', { preHandler: authMiddleware }, async (request: FastifyRequest, reply: FastifyReply) => {
     const { uids, accountId } = (request.body || {}) as { uids?: string[]; accountId?: string };
     if (!Array.isArray(uids) || uids.length === 0) return { users: {} };

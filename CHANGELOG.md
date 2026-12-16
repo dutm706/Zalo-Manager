@@ -1,12 +1,15 @@
 # Changelog
 
-Các thay đổi đáng chú ý của ZCRM. Theo [Semantic Versioning](https://semver.org/lang/vi/).
+Các thay đổi đáng chú ý của Zalo Manager (phát triển tiếp từ ZaloCRM). Theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 > Các tag `v1.x`–`v3.3.x` là **lịch sử upstream** (locphamnguyen/ZaloCRM) — xem đầy đủ ở cuối file.
 > `v3.4.x` là dòng release hiện tại.
 
 
 ## v3.5.0 — 2026-12-16
+
+### Đổi tên
+- Đổi tên sản phẩm **ZaloCRM → Zalo Manager**: tên hiển thị, logo mới, tên repo (`dutm706/ZaloManager`), tên container (`zalo-manager-*`), DB mặc định (`zalomanager` / `zmuser`), bucket mặc định (`zalo-manager-attachments`), thư mục file (`/var/lib/zalo-manager/files`), script `scripts/zalo-manager-deploy.sh`, tiền tố API key `zm_`. Giá trị thương hiệu mặc định (HS Holding) → Zalo Manager. Bật lại liên kết "Mã nguồn" AGPL §13 ở trang đăng nhập.
 
 ### Thêm
 - Automation: Khối nội dung (thư mục công khai/riêng tư, biến thể, media từ Kho), Chuỗi chăm sóc, Trigger (nhắn lần đầu · từ khoá · mọi tin · kết bạn · vào tệp · tạo khách), Phiên chăm sóc, nhật ký automation.

@@ -6,9 +6,9 @@
     <!-- Gradient teal-navy + monogram HS + wordmark · 7 tab + Báo cáo + Cài đặt · MDI line icon · active HS -->
     <header class="smax-topnav">
       <!-- Brand — logo + tên lấy theo hồ sơ tổ chức (đồng bộ /login, /setup-password) -->
-      <RouterLink to="/" class="hs-brand" :title="`${brandName} CRM`">
+      <RouterLink to="/" class="hs-brand" :title="brandName">
         <span class="hs-bbox"><img :src="brandLogo" :alt="brandName" @error="onLogoError" /></span>
-        <span class="hs-bwm"><span class="hs-b1">{{ brandName }}</span><span class="hs-b2">CRM</span></span>
+        <span class="hs-bwm"><span class="hs-b1">{{ brandName }}</span><span v-if="brandName !== 'Zalo Manager'" class="hs-b2">Zalo Manager</span></span>
       </RouterLink>
 
       <!-- Primary nav tabs -->
@@ -119,7 +119,7 @@
     <div v-if="showInternalContactBanner" class="ic-banner">
       <span class="ic-banner-icon">⚠</span>
       <div class="ic-banner-text">
-        <strong>Bạn đang BỎ LỠ thông báo quan trọng từ CRM!</strong>
+        <strong>Bạn đang BỎ LỠ thông báo quan trọng từ Zalo Manager!</strong>
         <span class="ic-banner-sub">Khách đồng ý kết bạn, cảnh báo silent 30 ngày, lịch hẹn, daily KPI...</span>
       </div>
       <button class="ic-banner-cta" @click="goSetupInternalContact">⚙ Thiết lập ngay</button>
@@ -240,9 +240,9 @@ function dismissInternalContactBanner() {
 }
 
 // Brand lockup trên menu — logo + tên tổ chức (đồng bộ /login, /setup-password).
-const DEFAULT_LOGO = '/brand/hs-monogram.png';
+const DEFAULT_LOGO = '/brand/zalo-manager-mark-white.png';
 const brandLogo = ref(DEFAULT_LOGO);
-const brandName = ref('HS Holding');
+const brandName = ref('Zalo Manager');
 function onLogoError() {
   if (brandLogo.value !== DEFAULT_LOGO) brandLogo.value = DEFAULT_LOGO;
 }
@@ -259,7 +259,7 @@ onMounted(() => {
     .then((b) => {
       if (!b) return;
       brandLogo.value = b.logoUrl || DEFAULT_LOGO;
-      brandName.value = b.name || 'HS Holding';
+      brandName.value = b.name || 'Zalo Manager';
     })
     .catch(() => {});
 });

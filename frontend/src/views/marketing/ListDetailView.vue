@@ -1197,7 +1197,7 @@ function fbSubmittedAtVN(entry: unknown): string {
   return `${date} ${time}`;
 }
 // v3 (2026-06-20): bump để cột "Đã gắn sequence" + "Đã gửi kết bạn" hiện mặc định (reset pref cột 1 lần).
-const COL_STORAGE_KEY = 'zalocrm:listDetail:visibleColumns:v5'; // v5 (2026-06-24): thêm cột "Ngày cập nhật" lên đầu (hiện sẵn) + đổi "Ngày giờ phát sinh"→"Ngày điền form" → reset pref 1 lần
+const COL_STORAGE_KEY = 'zalo-manager:listDetail:visibleColumns:v5'; // v5 (2026-06-24): thêm cột "Ngày cập nhật" lên đầu (hiện sẵn) + đổi "Ngày giờ phát sinh"→"Ngày điền form" → reset pref 1 lần
 
 function loadVisibleColumns(): Set<string> {
   try {

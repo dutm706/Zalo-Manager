@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 #
-# zalocrm-deploy.sh — Cài đặt / Nâng cấp ZCRM Community TỰ ĐỘNG.
+# zalo-manager-deploy.sh — Cài đặt / Nâng cấp Zalo Manager Community TỰ ĐỘNG.
 #
 # Một lệnh lo trọn: tự phát hiện CÀI MỚI hay NÂNG CẤP, backup DB trước khi nâng cấp,
 # sinh .env (secret ngẫu nhiên) nếu chưa có, build + chạy Docker, migrate DB, rồi
 # kiểm tra sức khoẻ. KHÔNG bao giờ xoá dữ liệu (không dùng `down -v`).
 #
 # Dùng:
-#   ./scripts/zalocrm-deploy.sh            # tự phát hiện (auto)
-#   ./scripts/zalocrm-deploy.sh install    # ép cài mới
-#   ./scripts/zalocrm-deploy.sh upgrade    # ép nâng cấp (vd 3.3 → 3.4)
-#   ./scripts/zalocrm-deploy.sh backup     # chỉ backup database rồi thoát
+#   ./scripts/zalo-manager-deploy.sh            # tự phát hiện (auto)
+#   ./scripts/zalo-manager-deploy.sh install    # ép cài mới
+#   ./scripts/zalo-manager-deploy.sh upgrade    # ép nâng cấp (vd 3.3 → 3.4)
+#   ./scripts/zalo-manager-deploy.sh backup     # chỉ backup database rồi thoát
 #
 # Yêu cầu: Docker + Docker Compose v2, openssl. Chạy ở thư mục gốc mã nguồn.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP="zalo-crm-app"; DB="zalo-crm-db"
+APP="zalo-manager-app"; DB="zalo-manager-db"
 CORE_SERVICES=(app db redis minio minio-init)   # clamav/backup là tuỳ chọn → không bật
 PORT_DEFAULT="3080"
 
@@ -75,18 +75,18 @@ ensure_ports() {
   local appp miniop; appp="$(env_val APP_PORT)"; miniop="$(env_val MINIO_PORT)"
   set_env APP_URL       "http://localhost:${appp}"
   set_env CRM_LOGIN_URL "http://localhost:${appp}"
-  set_env S3_PUBLIC_URL "http://localhost:${miniop}/zalocrm-attachments"
+  set_env S3_PUBLIC_URL "http://localhost:${miniop}/zalo-manager-attachments"
   [ "$changed" = 1 ] && warn "Đã đổi port để né trùng — chi tiết trong .env." || ok "Các port mặc định đều trống."
 }
 
 # ── Pre-flight ────────────────────────────────────────────────────────────────
 need docker; need openssl
 docker compose version >/dev/null 2>&1 || die "Cần Docker Compose v2 (lệnh 'docker compose')."
-[ -f docker-compose.yml ] || die "Không thấy docker-compose.yml — chạy ở thư mục gốc mã nguồn ZCRM."
+[ -f docker-compose.yml ] || die "Không thấy docker-compose.yml — chạy ở thư mục gốc mã nguồn Zalo Manager."
 
 MODE="${1:-auto}"
-DBUSER="$(env_val DB_USER)"; DBUSER="${DBUSER:-crmuser}"
-DBNAME="$(env_val DB_NAME)"; DBNAME="${DBNAME:-zalocrm}"
+DBUSER="$(env_val DB_USER)"; DBUSER="${DBUSER:-zmuser}"
+DBNAME="$(env_val DB_NAME)"; DBNAME="${DBNAME:-zalomanager}"
 
 # ── Sinh .env (cài mới) ───────────────────────────────────────────────────────
 ensure_env() {
@@ -99,22 +99,22 @@ ensure_env() {
   # Ưu tiên APP_URL truyền qua biến môi trường (domain production); nếu không có thì
   # dùng URL localhost theo port vừa chọn (ensure_ports đã ghi vào .env).
   local appurl="${APP_URL:-$(env_val APP_URL)}"; appurl="${appurl:-http://localhost:$(app_port)}"
-  local s3pub="${S3_PUBLIC_URL:-$(env_val S3_PUBLIC_URL)}"; s3pub="${s3pub:-http://localhost:$(env_val MINIO_PORT)/zalocrm-attachments}"
+  local s3pub="${S3_PUBLIC_URL:-$(env_val S3_PUBLIC_URL)}"; s3pub="${s3pub:-http://localhost:$(env_val MINIO_PORT)/zalo-manager-attachments}"
   local miniopw; miniopw="$(gen 16)"
   set_env JWT_SECRET          "$(gen 32)"
   set_env ENCRYPTION_KEY      "$(gen 32)"
   set_env DB_PASSWORD         "$(gen 16)"
-  set_env MINIO_ROOT_USER     "zalocrm"
+  set_env MINIO_ROOT_USER     "zalomanager"
   set_env MINIO_ROOT_PASSWORD "$miniopw"
-  set_env S3_ACCESS_KEY       "zalocrm"
+  set_env S3_ACCESS_KEY       "zalomanager"
   set_env S3_SECRET_KEY       "$miniopw"
   set_env S3_ENDPOINT         "http://minio:9000"
-  set_env S3_BUCKET           "zalocrm-attachments"
+  set_env S3_BUCKET           "zalo-manager-attachments"
   set_env S3_PUBLIC_URL       "$s3pub"
   set_env APP_URL             "$appurl"
   set_env CRM_LOGIN_URL       "$appurl"
-  DBUSER="$(env_val DB_USER)"; DBUSER="${DBUSER:-crmuser}"
-  DBNAME="$(env_val DB_NAME)"; DBNAME="${DBNAME:-zalocrm}"
+  DBUSER="$(env_val DB_USER)"; DBUSER="${DBUSER:-zmuser}"
+  DBNAME="$(env_val DB_NAME)"; DBNAME="${DBNAME:-zalomanager}"
   ok ".env đã tạo (JWT/ENCRYPTION/DB/MinIO sinh tự động)."
   warn "Production: sửa APP_URL='$appurl' và S3_PUBLIC_URL thành domain HTTPS thật, rồi chạy lại."
 }
@@ -128,7 +128,7 @@ is_existing() {
 
 backup_db() {
   docker inspect "$DB" >/dev/null 2>&1 || { warn "Chưa có DB container — bỏ qua backup."; return 0; }
-  local f="backup-zalocrm-$(date +%F-%H%M).sql"
+  local f="backup-zalo-manager-$(date +%F-%H%M).sql"
   log "Backup database → $f …"
   docker exec "$DB" pg_dump -U "$DBUSER" "$DBNAME" > "$f" || die "Backup thất bại."
   [ -s "$f" ] || die "File backup rỗng — DỪNG (không nâng cấp khi chưa có backup an toàn)."
@@ -199,7 +199,7 @@ case "$MODE" in
 esac
 
 if [ "$MODE" = "install" ]; then
-  echo "═══ CÀI MỚI ZCRM Community ═══"
+  echo "═══ CÀI MỚI Zalo Manager Community ═══"
   ensure_env
   build_up
   wait_app
@@ -211,7 +211,7 @@ if [ "$MODE" = "install" ]; then
   echo "→ Mở http://localhost:$(app_port) → trang /setup tự hiện → tạo tổ chức + tài khoản chủ."
   open_url "http://localhost:$(app_port)/setup"
 else
-  echo "═══ NÂNG CẤP ZCRM Community (giữ dữ liệu) ═══"
+  echo "═══ NÂNG CẤP Zalo Manager Community (giữ dữ liệu) ═══"
   [ -f .env ] || die "Không thấy .env — đây không phải bản đang chạy. Dùng 'install' để cài mới."
   backup_db
   build_up         # up -d --build, KHÔNG -v → GIỮ database

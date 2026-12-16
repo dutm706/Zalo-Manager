@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    container_name: zalo-crm-app
+    container_name: zalo-manager-app
     restart: unless-stopped
     ports:
       - "${APP_PORT:-3080}:3000"
@@ -13,7 +13,7 @@ services:
       - .env
     environment:
       - NODE_ENV=production
-      - DATABASE_URL=postgresql://${DB_USER:-crmuser}:${DB_PASSWORD}@db:5432/${DB_NAME:-zalocrm}
+      - DATABASE_URL=postgresql://${DB_USER:-zmuser}:${DB_PASSWORD}@db:5432/${DB_NAME:-zalomanager}
       # STORAGE 2026-06-20: storage config (STORAGE_DRIVER, S3_*, LOCAL_PUBLIC_URL,
       # APP_URL) đến từ env_file .env — KHÔNG override ở đây nữa để keys R2 không bị
       # ghi đè bằng MINIO_ROOT_*. Mặc định STORAGE_DRIVER=local (lưu vào volume bên dưới).
@@ -38,7 +38,7 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - file_storage:/var/lib/zalo-crm/files
+      - file_storage:/var/lib/zalo-manager/files
     tmpfs:
       - /tmp
     security_opt:
@@ -53,12 +53,12 @@ services:
 
   db:
     image: postgres:16-alpine
-    container_name: zalo-crm-db
+    container_name: zalo-manager-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${DB_USER:-crmuser}
+      POSTGRES_USER: ${DB_USER:-zmuser}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME:-zalocrm}
+      POSTGRES_DB: ${DB_NAME:-zalomanager}
       # TZ giờ VN cho OS container + log. Storage vẫn UTC (xem -c timezone bên dưới).
       TZ: Asia/Ho_Chi_Minh
     volumes:
@@ -66,7 +66,7 @@ services:
     ports:
       - "127.0.0.1:${DB_PORT:-5433}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-crmuser}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-zmuser}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -85,7 +85,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: zalo-crm-redis
+    container_name: zalo-manager-redis
     restart: unless-stopped
     environment:
       - TZ=Asia/Ho_Chi_Minh   # log Redis giờ VN (Cách 2); Redis không lưu thời gian nghiệp vụ
@@ -112,7 +112,7 @@ services:
 
   minio:
     image: minio/minio:latest
-    container_name: zalo-crm-minio
+    container_name: zalo-manager-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -143,15 +143,15 @@ services:
 
   minio-init:
     image: minio/mc:latest
-    container_name: zalo-crm-minio-init
+    container_name: zalo-manager-minio-init
     depends_on:
       minio:
         condition: service_healthy
     entrypoint: >
       /bin/sh -c "
       mc alias set local http://minio:9000 $${MINIO_ROOT_USER} $${MINIO_ROOT_PASSWORD};
-      mc mb --ignore-existing local/${S3_BUCKET:-zalocrm-attachments};
-      mc anonymous set download local/${S3_BUCKET:-zalocrm-attachments};
+      mc mb --ignore-existing local/${S3_BUCKET:-zalo-manager-attachments};
+      mc anonymous set download local/${S3_BUCKET:-zalo-manager-attachments};
       exit 0;
       "
     # Anonymous DOWNLOAD on the bucket is intentional: Zalo's CDN fetches
@@ -164,11 +164,11 @@ services:
       # Same hard-fail pattern as minio service — no default credentials.
       MINIO_ROOT_USER:     "${MINIO_ROOT_USER:?MINIO_ROOT_USER must be set in .env}"
       MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD must be set in .env}"
-      S3_BUCKET: ${S3_BUCKET:-zalocrm-attachments}
+      S3_BUCKET: ${S3_BUCKET:-zalo-manager-attachments}
 
   backup:
     image: prodrigestivill/postgres-backup-local
-    container_name: zalo-crm-backup
+    container_name: zalo-manager-backup
     restart: unless-stopped
     volumes:
       - ./backups:/backups
@@ -177,8 +177,8 @@ services:
       # tên file backup cũng theo giờ VN. Dữ liệu dump vẫn là UTC y như DB lưu.
       TZ: Asia/Ho_Chi_Minh
       POSTGRES_HOST: db
-      POSTGRES_DB: ${DB_NAME:-zalocrm}
-      POSTGRES_USER: ${DB_USER:-crmuser}
+      POSTGRES_DB: ${DB_NAME:-zalomanager}
+      POSTGRES_USER: ${DB_USER:-zmuser}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       SCHEDULE: "@daily"
       BACKUP_KEEP_DAYS: 7
@@ -193,7 +193,7 @@ services:
   # MEDIA_AV_ENABLED=1. Chưa bật → scanBuffer trả 'skipped' ngay, 0 kết nối.
   clamav:
     image: clamav/clamav:1.4
-    container_name: zalo-crm-clamav
+    container_name: zalo-manager-clamav
     restart: unless-stopped
     environment:
       - TZ=Asia/Ho_Chi_Minh   # log ClamAV giờ VN (Cách 2)

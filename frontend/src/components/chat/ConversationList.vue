@@ -929,7 +929,7 @@ function computeLastMessagePreview(conv: Conversation): PreviewResult {
   if (action.includes('calltime') || action.includes('misscall')) {
     const isVideo = params?.calltype === 1;
     const isMissed = action.includes('misscall');
-    // isCaller=1 nghĩa là bên SDK đang dùng là CALLER. Map sang sender ZaloCRM:
+    // isCaller=1 nghĩa là bên SDK đang dùng là CALLER. Map sang sender Zalo Manager:
     // senderType='self' (sale gửi) đồng nghĩa sale là caller.
     const icon = isVideo ? '📹' : '📞';
     const kind = isVideo ? 'video' : 'gọi';

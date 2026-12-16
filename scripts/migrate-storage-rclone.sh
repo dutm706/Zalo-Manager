@@ -14,14 +14,14 @@ set -euo pipefail
 MINIO_ENDPOINT="${MINIO_ENDPOINT:-http://localhost:9000}"
 MINIO_ACCESS_KEY="${MINIO_ACCESS_KEY:-minioadmin}"
 MINIO_SECRET_KEY="${MINIO_SECRET_KEY:?Đặt MINIO_SECRET_KEY}"
-MINIO_BUCKET="${MINIO_BUCKET:-zalocrm-attachments}"
+MINIO_BUCKET="${MINIO_BUCKET:-zalo-manager-attachments}"
 
 # Đích: 'disk' (ổ VPS) hoặc 'r2'.
 DEST="${DEST:-disk}"
 
 # [disk] thư mục đích = UPLOAD_DIR. CHÚ Ý: nếu UPLOAD_DIR nằm trong docker volume,
-# trỏ vào host-path của volume, vd: /var/lib/docker/volumes/zalocrm_file_storage/_data
-DEST_DIR="${DEST_DIR:-/var/lib/zalo-crm/files}"
+# trỏ vào host-path của volume, vd: /var/lib/docker/volumes/zalomanager_file_storage/_data
+DEST_DIR="${DEST_DIR:-/var/lib/zalo-manager/files}"
 
 # [r2] config R2
 R2_ENDPOINT="${R2_ENDPOINT:-}"

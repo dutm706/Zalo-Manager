@@ -8,7 +8,7 @@
  */
 
 // 5 action columns. 'approve'/'pay' (Getfly) đã gỡ 2026-06-20: không có quy trình
-// duyệt/thanh toán trong ZaloCRM nên 2 cột đó chỉ là ô tick vô tác dụng.
+// duyệt/thanh toán trong Zalo Manager nên 2 cột đó chỉ là ô tick vô tác dụng.
 export const ACTIONS = [
   'access',       // Truy cập
   'create',       // Thêm mới

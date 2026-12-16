@@ -1,8 +1,8 @@
-# Zalo CRM - Tài Liệu API
+# Zalo Manager - Tài Liệu API
 
 **Phiên bản:** 1.0.0  
 **Cập nhật lần cuối:** 2026-06-15  
-**URL Cơ sở:** `http://localhost:3000` (phát triển) | `https://api.zalocrm.com` (sản xuất)
+**URL Cơ sở:** `http://localhost:3000` (phát triển) | `https://api.zalo-manager.com` (sản xuất)
 
 ---
 
@@ -568,7 +568,7 @@ Tải lên tệp/hình ảnh/video để gửi.
   "filename": "document.pdf",
   "size": 1024000,
   "contentType": "application/pdf",
-  "url": "https://api.zalocrm.com/attachments/attach-001",
+  "url": "https://api.zalo-manager.com/attachments/attach-001",
   "uploadedAt": "2026-06-05T17:35:00Z"
 }
 ```
@@ -1252,7 +1252,7 @@ Tạo báo cáo phân tích tùy chỉnh.
   "name": "Báo Cáo Bán Hàng Q2",
   "status": "generating",
   "createdAt": "2026-06-05T17:35:00Z",
-  "downloadUrl": "https://api.zalocrm.com/reports/report-001"
+  "downloadUrl": "https://api.zalo-manager.com/reports/report-001"
 }
 ```
 
@@ -1951,7 +1951,7 @@ Liệt kê các webhook được cấu hình.
 [
   {
     "id": "webhook-001",
-    "url": "https://your-app.com/webhooks/zalocrm",
+    "url": "https://your-app.com/webhooks/zalomanager",
     "events": ["contact.created", "message.received"],
     "active": true,
     "createdAt": "2026-05-01T10:00:00Z"
@@ -2014,7 +2014,7 @@ Lấy phiên bản API và trạng thái.
 ```json
 {
   "version": "1.0.0",
-  "name": "Zalo CRM",
+  "name": "Zalo Manager",
   "status": "operational"
 }
 ```
@@ -2164,7 +2164,7 @@ Gửi tin nhắn qua một **nick Zalo đang kết nối** của tổ chức.
 {
   "zaloAccountId": "zalo-acc-123",
   "threadId": "zalo-uid-hoac-group-id",
-  "content": "Xin chào, ZCRM đây!",
+  "content": "Xin chào, Zalo Manager đây!",
   "threadType": "user"
 }
 ```
@@ -2689,9 +2689,9 @@ socket.on('chat:typing', (data) => {
 
 ## Liên Kết Hữu Ích
 
-- **Kho GitHub:** https://github.com/locphamnguyen/zalo-crm
-- **Theo Dõi Vấn Đề:** https://github.com/locphamnguyen/zalo-crm/issues
-- **Thảo Luận:** https://github.com/locphamnguyen/zalo-crm/discussions
+- **Kho GitHub:** https://github.com/locphamnguyen/zalo-manager
+- **Theo Dõi Vấn Đề:** https://github.com/locphamnguyen/zalo-manager/issues
+- **Thảo Luận:** https://github.com/locphamnguyen/zalo-manager/discussions
 
 ---
 

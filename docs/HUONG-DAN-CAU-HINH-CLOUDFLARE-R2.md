@@ -1,9 +1,9 @@
-# ☁️ Hướng dẫn cấu hình Cloudflare R2 cho ZCRM
+# ☁️ Hướng dẫn cấu hình Cloudflare R2 cho Zalo Manager
 
 > Hướng dẫn từng bước chuyển nơi lưu ảnh/file (chat attachments, Kho media) sang **Cloudflare R2**.
 > Viết cho người không chuyên kỹ thuật làm theo cũng được. Mọi thao tác dashboard + dòng lệnh đều có mẫu.
 >
-> **Cập nhật:** 2026-06-20 — ZCRM hỗ trợ 2 nơi lưu (`STORAGE_DRIVER`): `local` (ổ đĩa VPS, mặc định)
+> **Cập nhật:** 2026-06-20 — Zalo Manager hỗ trợ 2 nơi lưu (`STORAGE_DRIVER`): `local` (ổ đĩa VPS, mặc định)
 > và `r2` (Cloudflare R2). Tài liệu này hướng dẫn bật `r2`.
 
 ---
@@ -109,7 +109,7 @@ S3_SECRET_KEY=<Secret Access Key từ Bước 3>
 ## 5. Khởi động lại + kiểm tra
 
 ```bash
-cd /root/0project/ZCRM
+cd /root/0project/Zalo Manager
 docker compose up -d --force-recreate app
 docker compose logs -f app | grep -i storage   # xem log storage lúc boot
 ```
@@ -125,26 +125,26 @@ docker compose logs -f app | grep -i storage   # xem log storage lúc boot
 
 Bước 1-5 chỉ áp dụng cho **ảnh mới**. Ảnh cũ (đang ở MinIO hoặc ổ đĩa local) cần migrate riêng. **Bỏ qua nếu bắt đầu trắng / chưa có dữ liệu cũ.**
 
-> 💾 **Backup database trước** khi chạy bước rewrite URL: `docker compose exec -T db pg_dump -U crmuser zalocrm > backup-truoc-migrate.sql`
+> 💾 **Backup database trước** khi chạy bước rewrite URL: `docker compose exec -T db pg_dump -U zmuser zalomanager > backup-truoc-migrate.sql`
 
 ### 6a. Copy file sang R2
 
 Dùng script có sẵn [scripts/migrate-storage-rclone.sh](../scripts/migrate-storage-rclone.sh) (cần cài `rclone`: `apt install rclone`):
 
 ```bash
-cd /root/0project/ZCRM
+cd /root/0project/Zalo Manager
 
 # Nếu ảnh cũ đang ở MinIO:
 DEST=r2 \
 MINIO_ENDPOINT=http://localhost:9000 \
 MINIO_ACCESS_KEY=minioadmin MINIO_SECRET_KEY=<mật khẩu MinIO cũ> \
-MINIO_BUCKET=zalocrm-attachments \
+MINIO_BUCKET=zalo-manager-attachments \
 R2_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com \
 R2_ACCESS_KEY=<r2 access key> R2_SECRET_KEY=<r2 secret> R2_BUCKET=hdgroup \
 bash scripts/migrate-storage-rclone.sh
 ```
 
-(Nếu ảnh cũ đang ở **ổ đĩa local**, có thể `rclone copy /var/lib/zalo-crm/files r2_dst:hdgroup` — hoặc dùng script với nguồn là thư mục.)
+(Nếu ảnh cũ đang ở **ổ đĩa local**, có thể `rclone copy /var/lib/zalo-manager/files r2_dst:hdgroup` — hoặc dùng script với nguồn là thư mục.)
 
 ### 6b. Đổi URL trong database
 
@@ -152,17 +152,17 @@ Script [scripts/migrate-storage-urls.sh](../scripts/migrate-storage-urls.sh) đ�
 
 ```bash
 # Xem trước có bao nhiêu dòng sẽ đổi (an toàn, không sửa gì):
-BUCKET=zalocrm-attachments \
-NEW_BASE="https://fileee2.locnguyendata.com" \
+BUCKET=zalo-manager-attachments \
+NEW_BASE="https://files.example.com" \
 bash scripts/migrate-storage-urls.sh
 
 # Đúng rồi thì áp thật:
-BUCKET=zalocrm-attachments \
-NEW_BASE="https://fileee2.locnguyendata.com" \
+BUCKET=zalo-manager-attachments \
+NEW_BASE="https://files.example.com" \
 CONFIRM=1 bash scripts/migrate-storage-urls.sh
 ```
 
-> `BUCKET` = tên bucket CŨ xuất hiện trong path URL cũ (thường `zalocrm-attachments`).
+> `BUCKET` = tên bucket CŨ xuất hiện trong path URL cũ (thường `zalo-manager-attachments`).
 > `NEW_BASE` = domain công khai mới (KHÔNG dấu `/` cuối, KHÔNG kèm tên bucket).
 >
 > Script đổi trên: `media_blobs.public_url`, `media_assets.thumbnail_url`,
@@ -232,7 +232,7 @@ Khi tạo bucket có chọn **Default Storage Class**:
 
 ---
 
-## Nhật ký migration thực tế (ee.locnguyendata.com — 2026-06-20)
+## Nhật ký migration thực tế (files.example.com — 2026-06-20)
 
 Bản ghi lần migrate đã chạy trên instance này, để tham chiếu:
 
@@ -240,19 +240,19 @@ Bản ghi lần migrate đã chạy trên instance này, để tham chiếu:
 |---|---|
 | Endpoint | `https://7240cfbbc9decde905802403e1f6051c.r2.cloudflarestorage.com` |
 | Bucket R2 | `eelocnguyendata` |
-| Domain công khai | `https://fileee2.locnguyendata.com` (custom domain, đã verify HTTP 200) |
+| Domain công khai | `https://files.example.com` (custom domain, đã verify HTTP 200) |
 | `STORAGE_DRIVER` | `r2` |
 
 Các bước đã làm:
 1. Cập nhật `.env` (driver=r2, endpoint/bucket/public/keys) + `docker compose build app`.
 2. Test kết nối R2 (upload + read-back OK) + `curl` domain công khai (200).
-3. **rclone copy** MinIO `zalocrm-attachments` → R2 `eelocnguyendata`: **101 object, 18.4 MiB**.
+3. **rclone copy** MinIO `zalo-manager-attachments` → R2 `eelocnguyendata`: **101 object, 18.4 MiB**.
 4. **Backup DB** (`backup-truoc-migrate-r2-*.sql`) → dry-run → `CONFIRM=1` rewrite host-agnostic
-   `NEW_BASE=https://fileee2.locnguyendata.com`: **694 dòng** (8 media_blobs + 1 thumbnail + 684 content + 1 logo).
+   `NEW_BASE=https://files.example.com`: **694 dòng** (8 media_blobs + 1 thumbnail + 684 content + 1 logo).
 5. `docker compose up -d --force-recreate app` → app chạy, không lỗi storage, Zalo listener connected.
 6. Verify: object thật trên R2 serve qua fileee2 = 200; ảnh gốc-fileee đang sống = 200.
 
 **Còn lại / lưu ý:**
 - Một phần URL cũ là `localhost:9100/...` (MinIO dev cũ) — ảnh mồ côi, đã chết từ trước, bytes không còn nguồn. Không ảnh hưởng ảnh đang sống.
-- **MinIO vẫn đang chạy** nhưng DB không còn trỏ vào nữa. Khi đã yên tâm: `docker compose stop minio`, gỡ service `minio`/`minio-init` khỏi compose, xóa `MINIO_ROOT_*` khỏi `.env`, và gỡ Public Hostname `fileee.locnguyendata.com` khỏi Cloudflare Tunnel.
+- **MinIO vẫn đang chạy** nhưng DB không còn trỏ vào nữa. Khi đã yên tâm: `docker compose stop minio`, gỡ service `minio`/`minio-init` khỏi compose, xóa `MINIO_ROOT_*` khỏi `.env`, và gỡ Public Hostname `filefiles.example.com` khỏi Cloudflare Tunnel.
 - Giữ file backup DB tới khi chắc chắn ổn.

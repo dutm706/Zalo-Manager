@@ -1,5 +1,5 @@
 /**
- * seed-demo-data.ts — Tạo dữ liệu DEMO cho ZaloCRM (org "Thiên Phúc").
+ * seed-demo-data.ts — Tạo dữ liệu DEMO cho Zalo Manager (org "Thiên Phúc").
  * Gồm: 5 phòng ban, 30 nhân viên, ~120 khách hàng, và kịch bản marketing demo
  * (templates, blocks, sequences, triggers, broadcasts, care-sessions).
  *

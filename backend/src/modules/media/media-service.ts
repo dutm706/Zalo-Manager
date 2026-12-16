@@ -151,7 +151,7 @@ async function extractVideoMeta(buffer: Buffer): Promise<{
   const empty = { thumbnailUrl: null, durationSec: null, width: null, height: null };
   let dir: string | null = null;
   try {
-    dir = await mkdtemp(joinPath(tmpdir(), 'zalocrm-media-vid-'));
+    dir = await mkdtemp(joinPath(tmpdir(), 'zalo-manager-media-vid-'));
     const vidPath = joinPath(dir, 'video.mp4');
     await writeFile(vidPath, buffer);
     // Probe metadata (ffprobe) — không chặn nếu lỗi.
@@ -421,7 +421,7 @@ export async function logMediaUsage(args: {
 let _logoCache: Buffer | null = null;
 async function loadLogo(): Promise<Buffer> {
   if (_logoCache) return _logoCache;
-  const logoPath = resolvePath(process.cwd(), 'static', 'brand', 'zalocrm-logo-ngang.png');
+  const logoPath = resolvePath(process.cwd(), 'static', 'brand', 'zalo-manager-logo-ngang.png');
   _logoCache = await readFile(logoPath);
   return _logoCache;
 }

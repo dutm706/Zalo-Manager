@@ -55,7 +55,7 @@
         <v-text-field
           v-model="logoUrl"
           label="Logo (đường dẫn ảnh)"
-          placeholder="/brand/hs-monogram.png hoặc https://..."
+          placeholder="/brand/zalo-manager-mark-white.png hoặc https://..."
           :disabled="!authStore.isOwner || saving"
           variant="outlined"
           density="compact"
@@ -77,7 +77,7 @@
       <v-text-field
         v-model="slogan"
         label="Slogan"
-        placeholder="Bền vững · Trường tồn"
+        placeholder="Quản lý nhiều tài khoản Zalo"
         :disabled="!authStore.isOwner || saving"
         variant="outlined"
         class="mb-3"
@@ -86,7 +86,7 @@
       <v-text-field
         v-model="copyright"
         label="Copyright"
-        placeholder="© 2026 HS Holding"
+        placeholder="© 2026 Tên công ty"
         :disabled="!authStore.isOwner || saving"
         variant="outlined"
         class="mb-3"
@@ -126,7 +126,7 @@
       <div class="text-subtitle-2 mb-2">Xem trước giao diện mô phỏng trang đăng nhập với cấu hình hiện tại</div>
       <LoginPreview
         :logo-url="logoUrl"
-        :name="orgName || 'HS Holding'"
+        :name="orgName || 'Zalo Manager'"
         :slogan="slogan"
         :copyright="copyright"
         :email-placeholder="previewEmailPlaceholder"

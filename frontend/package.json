@@ -1,5 +1,5 @@
 {
-  "name": "frontend",
+  "name": "zalo-manager-frontend",
   "private": true,
   "version": "3.5.0",
   "type": "module",

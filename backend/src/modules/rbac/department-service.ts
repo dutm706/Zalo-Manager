@@ -4,7 +4,7 @@
  * department-service.ts — RBAC Phase Phân Quyền 2026-05-21
  *
  * Business logic cho Department tree (M2 Getfly Clone).
- * Reference: ~/.gstack/projects/zalocrm/thanh-rbac-m2-design-20260521.md
+ * Reference: ~/.gstack/projects/zalomanager/thanh-rbac-m2-design-20260521.md
  *
  * Tree: max 5 level (depth 0-4). Materialized path auto-computed bởi Postgres
  * trigger trg_dept_recompute_path → query subtree bằng `path LIKE 'parent/%'`.

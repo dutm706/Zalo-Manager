@@ -14,7 +14,7 @@
 //   6. INSERT ON CONFLICT (orgId, phoneNormalized) WHERE merged_into IS NULL DO NOTHING
 //      — race-safe stub creation. Stub gets NO zaloUid (per anh rule + Q5 anti-pattern)
 //
-// Spec: ~/.gstack/projects/zalocrm/EVO-THANH-private-hs-design-friend-invite-flow-review-20260529.md
+// Spec: ~/.gstack/projects/zalomanager/EVO-THANH-private-hs-design-friend-invite-flow-review-20260529.md
 //
 // NOT used:
 //   - Contact.zaloUid global lookup (anti-pattern per memory reference_zalo_per_account_uid.md —

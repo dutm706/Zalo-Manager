@@ -151,7 +151,7 @@ const aiEditorContact = ref<{ id: string; fullName: string | null; phone: string
 const aiEditorNoteId = ref<string | null>(null);
 
 // Enter behavior — persist preference in localStorage. Default = TRUE (Enter để lưu).
-const ENTER_KEY = 'zalocrm.notes.enterToSave';
+const ENTER_KEY = 'zalo-manager.notes.enterToSave';
 const enterToSave = ref<boolean>(localStorage.getItem(ENTER_KEY) !== '0');
 watch(enterToSave, (v) => { localStorage.setItem(ENTER_KEY, v ? '1' : '0'); });
 
